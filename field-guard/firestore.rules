@@ -61,8 +61,15 @@ service cloud.firestore {
       allow read: if activeAdminRole()
         || managerOwns(resource.data)
         || (isActiveEmployee() && resource.data.employeeId == request.auth.uid);
-      allow create, update: if activeAdminRole()
-        || (isManager() && request.resource.data.managerUid == request.auth.uid);
+      allow create: if activeAdminRole()
+        || (isManager() && request.resource.data.managerUid == request.auth.uid)
+        || (isActiveEmployee()
+          && request.resource.data.employeeId == request.auth.uid
+          && request.resource.data.managerUid == get(employeeDoc()).data.managerUid
+          && request.resource.data.photoData is string
+          && request.resource.data.photoData.size() < 650000
+          && request.resource.data.type in ['حضور', 'انصراف']);
+      allow update: if activeAdminRole() || (isManager() && managerOwns(resource.data));
       allow delete: if activeAdminRole() || managerOwns(resource.data);
     }
 
@@ -82,7 +89,8 @@ service cloud.firestore {
 
     match /settings/{settingId} {
       allow read: if activeAdminRole()
-        || (isManager() && settingId == 'manager_' + request.auth.uid);
+        || (isManager() && settingId == 'manager_' + request.auth.uid)
+        || (isActiveEmployee() && settingId == 'club');
       allow create, update: if isOwner()
         || (isManager() && settingId == 'manager_' + request.auth.uid
           && request.resource.data.managerUid == request.auth.uid);
