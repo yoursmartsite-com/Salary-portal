@@ -78,8 +78,24 @@ service cloud.firestore {
     }
 
     match /inspection_rounds/{roundId} {
-      allow read: if activeAdminRole() || managerOwns(resource.data);
-      allow create, update: if activeAdminRole() || (isManager() && request.resource.data.managerUid == request.auth.uid);
+      allow read: if activeAdminRole() || managerOwns(resource.data)
+        || (isActiveEmployee() && resource.data.employeeId == request.auth.uid);
+      allow create: if activeAdminRole()
+        || (isManager() && request.resource.data.managerUid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.deadlineSeconds in [30, 60, 90, 120]
+          && request.resource.data.status == 'waiting');
+      allow update: if activeAdminRole() || (isManager() && managerOwns(resource.data))
+        || (isActiveEmployee()
+          && resource.data.employeeId == request.auth.uid
+          && resource.data.status == 'waiting'
+          && request.time < resource.data.createdAt + duration.value(60, 's')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoData', 'photoCapturedAt', 'submittedAt', 'captureMethod', 'status'])
+          && request.resource.data.status == 'submitted'
+          && request.resource.data.photoData is string
+          && request.resource.data.photoData.size() < 650000
+          && request.resource.data.captureMethod == 'live-camera'
+          && request.resource.data.submittedAt == request.time);
       allow delete: if activeAdminRole() || managerOwns(resource.data);
     }
 
