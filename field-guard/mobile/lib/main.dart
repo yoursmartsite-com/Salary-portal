@@ -33,7 +33,7 @@ class WorkerTrackingPage extends StatefulWidget {
   State<WorkerTrackingPage> createState() => _WorkerTrackingPageState();
 }
 
-class _WorkerTrackingPageState extends State<WorkerTrackingPage> {
+class _WorkerTrackingPageState extends State<WorkerTrackingPage> with WidgetsBindingObserver {
   final _code = TextEditingController();
   final _password = TextEditingController();
   StreamSubscription<Position>? _positionSub;
@@ -45,6 +45,39 @@ class _WorkerTrackingPageState extends State<WorkerTrackingPage> {
   DateTime? _lastUpdate;
 
   FirebaseFirestore get _db => FirebaseFirestore.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _restoreSession();
+  }
+
+  Future<void> _restoreSession() async {
+    final existing = FirebaseAuth.instance.currentUser;
+    if (existing == null) return;
+    try {
+      final doc = await _db.collection('employees').doc(existing.uid).get();
+      final employee = doc.data();
+      if (employee == null || employee['active'] != true) {
+        await FirebaseAuth.instance.signOut();
+        return;
+      }
+      _user = existing;
+      _employee = employee;
+      if (mounted) setState(() => _message = 'تم استعادة جلسة العامل');
+      _watchAttendance();
+    } catch (e) {
+      if (mounted) setState(() => _message = 'تعذر استعادة الجلسة. سجّل الدخول مرة أخرى.');
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _user != null && _checkedIn && !_tracking) {
+      _startTracking();
+    }
+  }
 
   Future<void> _login() async {
     if (_busy) return;
@@ -117,7 +150,7 @@ class _WorkerTrackingPageState extends State<WorkerTrackingPage> {
       if (photo == null) throw Exception('لم يتم التقاط صورة. أعد المحاولة');
       final bytes = await photo.readAsBytes();
       final photoData = 'data:image/jpeg;base64,${base64Encode(bytes)}';
-      if (photoData.length > 650000) throw Exception('حجم الصورة كبير. أعد التصوير بإضاءة جيدة');
+      if (photoData.length >= 650000) throw Exception('حجم الصورة كبير. أعد التصوير بإضاءة جيدة');
 
       final managerUid = (_employee!['managerUid'] ?? '').toString();
       final settingsId = managerUid.isNotEmpty ? 'manager_$managerUid' : 'club';
@@ -283,6 +316,7 @@ class _WorkerTrackingPageState extends State<WorkerTrackingPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _positionSub?.cancel(); _attendanceSub?.cancel(); _code.dispose(); _password.dispose();
     super.dispose();
   }
