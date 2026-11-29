@@ -3,38 +3,26 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function adminDoc() {
-      return /databases/$(database)/documents/admins/$(request.auth.uid);
-    }
+    function adminDoc() { return /databases/$(database)/documents/admins/$(request.auth.uid); }
     function activeAdminRole() {
-      return signedIn()
-        && exists(adminDoc())
+      return signedIn() && exists(adminDoc())
         && get(adminDoc()).data.active == true
         && get(adminDoc()).data.role in ['owner', 'admin'];
     }
     function isOwner() {
-      return signedIn()
-        && exists(adminDoc())
+      return signedIn() && exists(adminDoc())
         && get(adminDoc()).data.active == true
         && get(adminDoc()).data.role == 'owner';
     }
     function isManager() {
-      return signedIn()
-        && exists(adminDoc())
+      return signedIn() && exists(adminDoc())
         && get(adminDoc()).data.active == true
         && get(adminDoc()).data.role == 'manager';
     }
-    function isSupervisor() { return activeAdminRole() || isManager(); }
-    function managerOwns(data) {
-      return isManager() && data.managerUid == request.auth.uid;
-    }
-    function employeeDoc() {
-      return /databases/$(database)/documents/employees/$(request.auth.uid);
-    }
+    function managerOwns(data) { return isManager() && data.managerUid == request.auth.uid; }
+    function employeeDoc() { return /databases/$(database)/documents/employees/$(request.auth.uid); }
     function isActiveEmployee() {
-      return signedIn()
-        && exists(employeeDoc())
-        && get(employeeDoc()).data.active != false;
+      return signedIn() && exists(employeeDoc()) && get(employeeDoc()).data.active == true;
     }
 
     match /admins/{uid} {
@@ -43,9 +31,7 @@ service cloud.firestore {
     }
 
     match /employees/{uid} {
-      allow get: if activeAdminRole()
-        || (signedIn() && request.auth.uid == uid)
-        || managerOwns(resource.data);
+      allow get: if activeAdminRole() || (signedIn() && request.auth.uid == uid) || managerOwns(resource.data);
       allow list: if activeAdminRole() || managerOwns(resource.data);
       allow create: if activeAdminRole()
         || (signedIn() && request.auth.uid == uid
@@ -53,7 +39,10 @@ service cloud.firestore {
           && request.resource.data.active == false
           && request.resource.data.registrationSource == 'self'
           && request.resource.data.workerCode is string
-          && request.resource.data.workerCode.matches('^[0-9]{6}
+          && request.resource.data.workerCode.size() == 6
+          && request.resource.data.workerCode.matches('^[0-9]+$'))
+        || (isManager() && request.resource.data.managerUid == request.auth.uid
+          && request.resource.data.teamId == request.auth.uid);
       allow update: if activeAdminRole()
         || (managerOwns(resource.data)
           && request.resource.data.managerUid == request.auth.uid
@@ -63,113 +52,13 @@ service cloud.firestore {
 
     match /worker_codes/{code} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-        && code.matches('^[0-9]{6}
-      allow read: if activeAdminRole()
-        || managerOwns(resource.data)
-        || (isActiveEmployee() && resource.data.employeeId == request.auth.uid);
-      allow create: if activeAdminRole()
-        || (isManager() && request.resource.data.managerUid == request.auth.uid)
-        || (isActiveEmployee()
-          && request.resource.data.employeeId == request.auth.uid
-          && request.resource.data.managerUid == get(employeeDoc()).data.managerUid
-          && request.resource.data.photoData is string
-          && request.resource.data.photoData.size() < 650000
-          && request.resource.data.type in ['حضور', 'انصراف']);
-      allow update: if activeAdminRole() || (isManager() && managerOwns(resource.data));
-      allow delete: if activeAdminRole() || managerOwns(resource.data);
-    }
-
-    match /inspection_rounds/{roundId} {
-      allow read: if activeAdminRole() || managerOwns(resource.data);
-      allow create, update: if activeAdminRole()
-        || (isManager() && request.resource.data.managerUid == request.auth.uid);
-      allow delete: if activeAdminRole() || managerOwns(resource.data);
-    }
-
-    match /work_areas/{areaId} {
-      allow read: if activeAdminRole() || managerOwns(resource.data);
-      allow create, update: if activeAdminRole()
-        || (isManager() && request.resource.data.managerUid == request.auth.uid);
-      allow delete: if activeAdminRole() || managerOwns(resource.data);
-    }
-
-    match /settings/{settingId} {
-      allow read: if activeAdminRole()
-        || (isManager() && settingId == 'manager_' + request.auth.uid)
-        || (isActiveEmployee() && settingId == 'club');
-      allow create, update: if isOwner()
-        || (isManager() && settingId == 'manager_' + request.auth.uid
-          && request.resource.data.managerUid == request.auth.uid);
-      allow delete: if isOwner() || managerOwns(resource.data);
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}))
-        || (isManager() && request.resource.data.managerUid == request.auth.uid
-          && request.resource.data.teamId == request.auth.uid);
-      allow update: if activeAdminRole()
-        || (managerOwns(resource.data)
-          && request.resource.data.managerUid == request.auth.uid
-          && request.resource.data.teamId == request.auth.uid);
-      allow delete: if activeAdminRole() || managerOwns(resource.data);
-    }
-
-    match /attendance/{recordId} {
-      allow read: if activeAdminRole()
-        || managerOwns(resource.data)
-        || (isActiveEmployee() && resource.data.employeeId == request.auth.uid);
-      allow create: if activeAdminRole()
-        || (isManager() && request.resource.data.managerUid == request.auth.uid)
-        || (isActiveEmployee()
-          && request.resource.data.employeeId == request.auth.uid
-          && request.resource.data.managerUid == get(employeeDoc()).data.managerUid
-          && request.resource.data.photoData is string
-          && request.resource.data.photoData.size() < 650000
-          && request.resource.data.type in ['حضور', 'انصراف']);
-      allow update: if activeAdminRole() || (isManager() && managerOwns(resource.data));
-      allow delete: if activeAdminRole() || managerOwns(resource.data);
-    }
-
-    match /inspection_rounds/{roundId} {
-      allow read: if activeAdminRole() || managerOwns(resource.data);
-      allow create, update: if activeAdminRole()
-        || (isManager() && request.resource.data.managerUid == request.auth.uid);
-      allow delete: if activeAdminRole() || managerOwns(resource.data);
-    }
-
-    match /work_areas/{areaId} {
-      allow read: if activeAdminRole() || managerOwns(resource.data);
-      allow create, update: if activeAdminRole()
-        || (isManager() && request.resource.data.managerUid == request.auth.uid);
-      allow delete: if activeAdminRole() || managerOwns(resource.data);
-    }
-
-    match /settings/{settingId} {
-      allow read: if activeAdminRole()
-        || (isManager() && settingId == 'manager_' + request.auth.uid)
-        || (isActiveEmployee() && settingId == 'club');
-      allow create, update: if isOwner()
-        || (isManager() && settingId == 'manager_' + request.auth.uid
-          && request.resource.data.managerUid == request.auth.uid);
-      allow delete: if isOwner() || managerOwns(resource.data);
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-});
-      allow get, list: if false;
-      allow update: if false;
+        && code.size() == 6 && code.matches('^[0-9]+$');
+      allow get, list, update: if false;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     match /attendance/{recordId} {
-      allow read: if activeAdminRole()
-        || managerOwns(resource.data)
+      allow read: if activeAdminRole() || managerOwns(resource.data)
         || (isActiveEmployee() && resource.data.employeeId == request.auth.uid);
       allow create: if activeAdminRole()
         || (isManager() && request.resource.data.managerUid == request.auth.uid)
@@ -185,15 +74,13 @@ service cloud.firestore {
 
     match /inspection_rounds/{roundId} {
       allow read: if activeAdminRole() || managerOwns(resource.data);
-      allow create, update: if activeAdminRole()
-        || (isManager() && request.resource.data.managerUid == request.auth.uid);
+      allow create, update: if activeAdminRole() || (isManager() && request.resource.data.managerUid == request.auth.uid);
       allow delete: if activeAdminRole() || managerOwns(resource.data);
     }
 
     match /work_areas/{areaId} {
       allow read: if activeAdminRole() || managerOwns(resource.data);
-      allow create, update: if activeAdminRole()
-        || (isManager() && request.resource.data.managerUid == request.auth.uid);
+      allow create, update: if activeAdminRole() || (isManager() && request.resource.data.managerUid == request.auth.uid);
       allow delete: if activeAdminRole() || managerOwns(resource.data);
     }
 
@@ -207,62 +94,6 @@ service cloud.firestore {
       allow delete: if isOwner() || managerOwns(resource.data);
     }
 
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}))
-        || (isManager() && request.resource.data.managerUid == request.auth.uid
-          && request.resource.data.teamId == request.auth.uid);
-      allow update: if activeAdminRole()
-        || (managerOwns(resource.data)
-          && request.resource.data.managerUid == request.auth.uid
-          && request.resource.data.teamId == request.auth.uid);
-      allow delete: if activeAdminRole() || managerOwns(resource.data);
-    }
-
-    match /attendance/{recordId} {
-      allow read: if activeAdminRole()
-        || managerOwns(resource.data)
-        || (isActiveEmployee() && resource.data.employeeId == request.auth.uid);
-      allow create: if activeAdminRole()
-        || (isManager() && request.resource.data.managerUid == request.auth.uid)
-        || (isActiveEmployee()
-          && request.resource.data.employeeId == request.auth.uid
-          && request.resource.data.managerUid == get(employeeDoc()).data.managerUid
-          && request.resource.data.photoData is string
-          && request.resource.data.photoData.size() < 650000
-          && request.resource.data.type in ['حضور', 'انصراف']);
-      allow update: if activeAdminRole() || (isManager() && managerOwns(resource.data));
-      allow delete: if activeAdminRole() || managerOwns(resource.data);
-    }
-
-    match /inspection_rounds/{roundId} {
-      allow read: if activeAdminRole() || managerOwns(resource.data);
-      allow create, update: if activeAdminRole()
-        || (isManager() && request.resource.data.managerUid == request.auth.uid);
-      allow delete: if activeAdminRole() || managerOwns(resource.data);
-    }
-
-    match /work_areas/{areaId} {
-      allow read: if activeAdminRole() || managerOwns(resource.data);
-      allow create, update: if activeAdminRole()
-        || (isManager() && request.resource.data.managerUid == request.auth.uid);
-      allow delete: if activeAdminRole() || managerOwns(resource.data);
-    }
-
-    match /settings/{settingId} {
-      allow read: if activeAdminRole()
-        || (isManager() && settingId == 'manager_' + request.auth.uid)
-        || (isActiveEmployee() && settingId == 'club');
-      allow create, update: if isOwner()
-        || (isManager() && settingId == 'manager_' + request.auth.uid
-          && request.resource.data.managerUid == request.auth.uid);
-      allow delete: if isOwner() || managerOwns(resource.data);
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /{document=**} { allow read, write: if false; }
   }
 }
