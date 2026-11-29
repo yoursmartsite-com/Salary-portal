@@ -32,7 +32,7 @@ service cloud.firestore {
 
     match /employees/{uid} {
       allow get: if activeAdminRole() || (signedIn() && request.auth.uid == uid) || managerOwns(resource.data);
-      allow list: if activeAdminRole() || managerOwns(resource.data);
+      allow list: if activeAdminRole() || managerOwns(resource.data) || (isManager() && resource.data.status == 'pending');
       allow create: if activeAdminRole()
         || (signedIn() && request.auth.uid == uid
           && request.resource.data.status == 'pending'
@@ -44,6 +44,11 @@ service cloud.firestore {
         || (isManager() && request.resource.data.managerUid == request.auth.uid
           && request.resource.data.teamId == request.auth.uid);
       allow update: if activeAdminRole()
+        || (isManager() && resource.data.status == 'pending'
+          && request.resource.data.status == 'active'
+          && request.resource.data.active == true
+          && request.resource.data.managerUid == request.auth.uid
+          && request.resource.data.teamId == request.auth.uid)
         || (managerOwns(resource.data)
           && request.resource.data.managerUid == request.auth.uid
           && request.resource.data.teamId == request.auth.uid);
