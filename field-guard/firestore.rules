@@ -56,7 +56,8 @@ service cloud.firestore {
     }
 
     match /worker_codes/{code} {
-      allow create: if code.size() == 4 && code.matches('^[0-9]{4}        && (
+      allow create: if code.size() == 4 && code.matches('^[0-9]{4}$')
+        && (
           (signedIn() && request.resource.data.uid == request.auth.uid)
           || (activeAdminRole() && request.resource.data.uid is string
             && exists(/databases/$(database)/documents/employees/$(request.resource.data.uid)))
