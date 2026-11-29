@@ -143,6 +143,24 @@ function toggleLanguage(){language=language==='ar'?'en':'ar';localStorage.setIte
 const KEY='fieldguard-preview-v1';let state=JSON.parse(localStorage.getItem(KEY)||'null')||{workers:[{id:1,name:'أحمد محمود',phone:'01000000001',zone:'الملعب الرئيسي',shift:'صباحية'},{id:2,name:'محمد علي',phone:'01000000002',zone:'غرف الملابس',shift:'صباحية'},{id:3,name:'محمود حسن',phone:'01000000003',zone:'المدرجات',shift:'مسائية'}],attendance:[],rounds:[],zones:['الملعب الرئيسي','الملعب الفرعي','غرف الملابس','المدرجات','المخازن'],settings:{}};let coords=null;
 const $=id=>document.getElementById(id);const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render();if(cloudReady)return syncCloudState().then(()=>true).catch(e=>{toast('تعذر الحفظ السحابي: '+e.message);return false});return Promise.resolve(true)};
 let currentRole=null,currentUser=null,cloudReady=false,authBusy=false;
+async function assignMissingWorkerCode(worker){
+ if(worker.workerCode||!worker.id)return worker.workerCode||null;
+ if(!['owner','admin','manager'].includes(currentRole))return null;
+ if(currentRole==='manager'&&worker.managerUid!==currentUser.uid)return null;
+ for(let attempt=0;attempt<30;attempt++){
+  const code=String(Math.floor(100000+Math.random()*900000));
+  try{
+   await db.collection('worker_codes').doc(code).set({uid:String(worker.id),createdAt:firebase.firestore.FieldValue.serverTimestamp(),assignedBy:currentUser.uid});
+   await db.collection('employees').doc(String(worker.id)).update({workerCode:code});
+   worker.workerCode=code;
+   return code;
+  }catch(err){
+   if(err.code==='permission-denied'||err.code==='already-exists')continue;
+   throw err;
+  }
+ }
+ throw new Error('تعذر إنشاء كود رقمي فريد للعامل '+(worker.name||worker.id));
+}
 async function loadCloudState(){
  const managerMode=currentRole==='manager';
  const scopedRead=(name)=>managerMode?db.collection(name).where('managerUid','==',currentUser.uid).get():db.collection(name).get();
@@ -151,6 +169,13 @@ async function loadCloudState(){
   employeeRead,scopedRead('attendance'),scopedRead('inspection_rounds'),scopedRead('work_areas'),db.collection('settings').doc(managerMode?'manager_'+currentUser.uid:'club').get()
  ]);
  state.workers=employees.docs.map(d=>({id:d.id,...d.data()}));
+ let assignedCodes=0;
+ for(const worker of state.workers){
+  if(!worker.workerCode&&(currentRole!=='manager'||worker.managerUid===currentUser.uid)){
+   try{if(await assignMissingWorkerCode(worker))assignedCodes++}catch(err){console.warn('Worker code assignment failed',worker.id,err)}
+  }
+ }
+ if(assignedCodes)toast('تم إنشاء أكواد رقمية لـ '+assignedCodes+' عامل بدون كود');
  state.attendance=attendance.docs.map(d=>({id:d.id,...d.data(),time:d.data().timeLabel||''}));
  state.rounds=rounds.docs.map(d=>({id:d.id,...d.data(),worker:d.data().employeeName||'',time:d.data().timeLabel||''}));
  state.zones=zones.docs.map(d=>d.data().name).filter(Boolean);
