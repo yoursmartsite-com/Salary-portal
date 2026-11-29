@@ -254,18 +254,36 @@ function openModal(type){$('modal').classList.remove('hidden');if(type==='worker
 function showAttendancePhoto(index){
  const a=state.attendance[index];
  if(!a)return toast('سجل الحركة غير موجود');
- $('modalTitle').textContent='صورة العامل — '+(a.worker||a.employeeName||'العامل');
+ $('modalTitle').textContent='مراجعة حركة — '+(a.worker||a.employeeName||'العامل');
  const body=$('modalBody');body.replaceChildren();
  if(a.photoData&&typeof a.photoData==='string'&&a.photoData.startsWith('data:image/')){
   const img=document.createElement('img');img.src=a.photoData;img.alt='صورة العامل وقت تسجيل الحركة';img.style.cssText='display:block;width:100%;max-height:65vh;object-fit:contain;border-radius:14px;background:#111';body.appendChild(img);
  }else{
   const p=document.createElement('p');p.className='notice';p.textContent='لا توجد صورة محفوظة مع حركة الحضور أو الانصراف دي.';body.appendChild(p);
  }
+ const radius=Math.max(30,Number(state.settings?.radius)||150),meters=Number(a.distanceMeters),outside=Number.isFinite(meters)&&meters>radius;
  const info=document.createElement('div');info.className='notice';info.style.marginTop='12px';
- const distance=Number.isFinite(Number(a.distanceMeters))?'المسافة من الملعب: '+Math.round(Number(a.distanceMeters))+' متر':'المسافة: غير مسجلة';
+ const distance=Number.isFinite(meters)?'المسافة من الملعب: '+Math.round(meters)+' متر (المسموح '+radius+' متر)':'المسافة: غير مسجلة';
  const coords=a.latitude!=null&&a.longitude!=null?'الإحداثيات: '+a.latitude+', '+a.longitude:'الإحداثيات: غير متاحة';
- info.textContent='الحركة: '+(a.type||'—')+' • الوقت: '+(a.time||a.timeLabel||'—')+'\n'+distance+'\n'+coords;
- body.appendChild(info);$('modal').classList.remove('hidden');
+ info.textContent='الحركة: '+(a.type||'—')+' • الوقت: '+(a.time||a.timeLabel||'—')+'\n'+distance+'\n'+coords+'\n'+(outside?'الموقع خارج نطاق الملعب.':'الموقع داخل النطاق أو لا توجد بيانات كافية للحكم.');
+ body.appendChild(info);
+ const status=document.createElement('p');status.className='muted';status.textContent=a.penaltyStatus==='approved'?'تم اعتماد جزاء خارج الملعب':a.penaltyStatus==='cleared'?'تمت المراجعة بدون جزاء':outside?'الحركة تحتاج مراجعة المشرف قبل اعتماد أي جزاء.':'لا توجد مخالفة موقع مثبتة في هذا السجل.';body.appendChild(status);
+ if(outside&&a.penaltyStatus!=='approved'&&a.penaltyStatus!=='cleared'&&['owner','admin','manager'].includes(currentRole)){
+  const actions=document.createElement('div');actions.className='actions';
+  const penalty=document.createElement('button');penalty.className='btn red';penalty.textContent='اعتماد جزاء خارج الملعب';penalty.onclick=()=>reviewAttendancePenalty(index,'approved');actions.appendChild(penalty);
+  const clear=document.createElement('button');clear.className='btn';clear.textContent='مراجعة بدون جزاء';clear.onclick=()=>reviewAttendancePenalty(index,'cleared');actions.appendChild(clear);body.appendChild(actions);
+ }
+ $('modal').classList.remove('hidden');
+}
+async function reviewAttendancePenalty(index,status){
+ const a=state.attendance[index];if(!a||!['approved','cleared'].includes(status))return;
+ if(!['owner','admin','manager'].includes(currentRole))return toast('غير مصرح بمراجعة الجزاءات');
+ if(status==='approved'&&!confirm('تأكيد اعتماد جزاء على العامل بسبب تسجيل الحركة من خارج نطاق الملعب؟'))return;
+ try{
+  await db.collection('attendance').doc(String(a.id)).update({penaltyStatus:status,penaltyReason:status==='approved'?'outside_field':null,penaltyMeters:Number(a.distanceMeters),reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:currentUser.uid});
+  a.penaltyStatus=status;a.penaltyReason=status==='approved'?'outside_field':null;
+  showAttendancePhoto(index);toast(status==='approved'?'تم اعتماد الجزاء وتسجيله':'تمت المراجعة بدون جزاء');
+ }catch(e){toast('تعذرت مراجعة الجزاء: '+(e.message||e))}
 }
 function closeModal(){$('modal').classList.add('hidden')}
 function showPermissionHelp(kind,detail=''){
@@ -400,13 +418,13 @@ async function submitEmployeeAttendance(type){
  $('employeeActionStatus').textContent='جارٍ فحص الموقع وتجهيز الصورة…';
  try{
   const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:18000,maximumAge:0}));
-  const distance=Math.round(metersBetween(lat,lng,pos.coords.latitude,pos.coords.longitude));if(distance>radius){$('employeeActionStatus').textContent='تم رفض التسجيل: أنت خارج نطاق الملعب ('+distance+' متر).';return}
+  const distance=Math.round(metersBetween(lat,lng,pos.coords.latitude,pos.coords.longitude)),outsideRadius=distance>radius;
   if(attendancePhotoData.length>650000){$('employeeActionStatus').textContent='الصورة كبيرة. أعد التصوير وحاول مجدداً.';return}
   const rows=await db.collection('attendance').where('employeeId','==',currentUser.uid).get(),todayRows=rows.docs.map(d=>d.data()).filter(a=>a.dayKey===dayKey()).sort((a,b)=>String(b.clientTime||'').localeCompare(String(a.clientTime||''))),last=todayRows[0];
   if(type==='حضور'&&last&&last.type==='حضور'){toast('تم تسجيل حضورك بالفعل اليوم');return}if(type==='انصراف'&&(!last||last.type!=='حضور')){toast('سجل الحضور أولاً قبل الانصراف');return}
   const emp=(await db.collection('employees').doc(currentUser.uid).get()).data()||{},stamp=Date.now(),timeLabel=now();
-  await db.collection('attendance').doc(currentUser.uid+'_'+stamp).set({employeeId:currentUser.uid,employeeName:emp.name||'العامل',worker:emp.name||'العامل',type,timeLabel,dayKey:dayKey(),clientTime:new Date().toISOString(),latitude:pos.coords.latitude,longitude:pos.coords.longitude,distanceMeters:distance,managerUid:emp.managerUid||null,photoData:attendancePhotoData,photoMime:'image/jpeg',photoCapturedAt:new Date().toISOString(),captureMethod:'live-camera'});
-  attendancePhotoData=null;$('attendancePhotoPreview').classList.add('hidden');$('attendancePhotoPreview').removeAttribute('src');$('capturePhotoBtn').disabled=true;$('retakePhotoBtn').disabled=true;$('employeeActionStatus').textContent='تم تسجيل '+type+' بالصورة المباشرة والموقع.';await loadEmployeePortal();
+  await db.collection('attendance').doc(currentUser.uid+'_'+stamp).set({employeeId:currentUser.uid,employeeName:emp.name||'العامل',worker:emp.name||'العامل',type,timeLabel,dayKey:dayKey(),clientTime:new Date().toISOString(),latitude:pos.coords.latitude,longitude:pos.coords.longitude,distanceMeters:distance,locationStatus:outsideRadius?'outside':'inside',outsideRadius,allowedRadiusMeters:radius,penaltyStatus:'pending_review',managerUid:emp.managerUid||null,photoData:attendancePhotoData,photoMime:'image/jpeg',photoCapturedAt:new Date().toISOString(),captureMethod:'live-camera'});
+  attendancePhotoData=null;$('attendancePhotoPreview').classList.add('hidden');$('attendancePhotoPreview').removeAttribute('src');$('capturePhotoBtn').disabled=true;$('retakePhotoBtn').disabled=true;$('employeeActionStatus').textContent=outsideRadius?'تم إرسال الحركة والصورة للمشرف للمراجعة؛ موقعك خارج النطاق ('+distance+' متر).':'تم تسجيل '+type+' بالصورة المباشرة والموقع.';await loadEmployeePortal();
  }catch(e){$('employeeActionStatus').textContent='لم يتم التسجيل: '+(e.code||e.message||'تحقق من أذونات الكاميرا والموقع والصلاحيات');if(e.code===1||e.code==='PERMISSION_DENIED')showPermissionHelp('location',e.message||'تم رفض إذن الموقع.')}
 }
 async function recordAttendance(){const id=$('attWorker').value,w=state.workers.find(x=>String(x.id)===String(id));if(!w)return toast('أضف عاملاً أولاً');const type=$('attType').value,lat=Number(state.settings?.lat),lng=Number(state.settings?.lng),radius=Math.max(30,Number(state.settings?.radius)||150);if(!Number.isFinite(lat)||!Number.isFinite(lng)||!lat||!lng)return toast('حدد موقع الملعب ونطاق السماح من الإعدادات أولاً');if(!navigator.geolocation)return toast('تحديد الموقع غير مدعوم على هذا الجهاز');$('geoStatus').textContent='جارٍ التحقق من موقع الجهاز…';try{const p=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000,maximumAge:0}));coords={lat:p.coords.latitude,lng:p.coords.longitude};const distance=Math.round(metersBetween(lat,lng,coords.lat,coords.lng));$('geoStatus').textContent='المسافة عن نقطة الملعب: '+distance+' متر';if(distance>radius){toast('تم رفض التسجيل: أنت خارج نطاق الملعب ('+distance+' متر)');return}const todayKey=dayKey(),last=state.attendance.find(a=>String(a.employeeId||a.id)===String(w.id)&&a.dayKey===todayKey);if(type==='حضور'&&last&&last.type==='حضور'){toast('العامل مسجل حضوره بالفعل اليوم');return}if(type==='انصراف'&&(!last||last.type!=='حضور')){toast('لا يمكن تسجيل الانصراف قبل تسجيل الحضور');return}const stamp=Date.now();state.attendance.unshift({id:stamp,employeeId:String(w.id),worker:w.name,type,time:now(),dayKey:todayKey,coords:coords.lat.toFixed(6)+', '+coords.lng.toFixed(6),latitude:coords.lat,longitude:coords.lng,distanceMeters:distance,clientTime:new Date().toISOString()});state.events=state.events||[];state.events.unshift({text:type+' — '+w.name+' ('+distance+'م من نقطة الملعب)',time:now()});const saved=await save();if(saved)toast('تم تسجيل الحركة وحفظها سحابياً')}catch(e){$('geoStatus').textContent='تعذر التحقق من الموقع';toast('لم يتم التسجيل: فعّل إذن الموقع وحاول مرة أخرى')}}
