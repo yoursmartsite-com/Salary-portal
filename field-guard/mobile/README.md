@@ -1,16 +1,22 @@
 # FIELD GUARD Mobile
 
-Flutter employee app for Android and iOS. It signs in with the existing 4-digit employee code and password, watches attendance records, starts a visible location session after check-in, and stops after checkout.
+Flutter employee app source for Android and iOS. It signs in with the existing 4-digit employee code and password, watches attendance records, starts visible location tracking after check-in, and stops after checkout.
 
-## Firebase setup before building
+## Required build setup
+This folder contains the app source and the platform permission settings; Flutter's generated Gradle/Xcode project files still need to be created on a machine with Flutter installed.
+
 1. Install Flutter SDK and FlutterFire CLI.
-2. Register native apps in Firebase project `field-guard-4cbb8`:
+2. From this folder run:
+   `flutter create --platforms=android,ios --org com.fieldguard --project-name field_guard_mobile .`
+3. Restore the checked-in `pubspec.yaml` and `lib/main.dart` if the create command replaces them. Re-apply the checked-in AndroidManifest.xml and iOS Runner/Info.plist permission entries.
+4. In Firebase project `field-guard-4cbb8`, register:
    - Android package: `com.fieldguard.mobile`
    - iOS bundle ID: `com.fieldguard.mobile`
-3. From this directory run `flutterfire configure --project=field-guard-4cbb8` and select Android + iOS. Add the generated native config files to the corresponding platform folders.
-4. Run `flutter pub get`, then `flutter run` on a real device.
+5. Run `flutterfire configure --project=field-guard-4cbb8` and select both platforms. This generates `lib/firebase_options.dart` imported by the app.
+6. Set Android `namespace` and `applicationId`, and the iOS bundle identifier, to `com.fieldguard.mobile`.
+7. Run `flutter pub get` and test on a real device.
 
-The Firebase project currently has a web app config. Native Android/iOS registration and device builds are still required. Do not copy the perfume app's Firebase files into this project.
+Do not reuse the perfume app's Android/iOS Firebase files or package identifiers.
 
 ## Permissions
 - Android: precise location, background location ("Allow all the time"), and notifications. A persistent notification is displayed during active tracking.
@@ -19,6 +25,9 @@ The Firebase project currently has a web app config. Native Android/iOS registra
 ## Firestore
 - `worker_locations/{employeeUid}`: latest location and tracking state.
 - `location_history/{employeeUid}/points/{timestamp}`: append-only location points.
-- Rules must be published from `../firestore.rules` after adding the tracking collection rules.
+- Publish the updated rules from `../firestore.rules` before testing.
 
 Tracking is not hidden: it starts after check-in, displays a system indicator/notification, and stops after checkout or logout. Background operation depends on OS permissions, battery controls, network, and OS policy. Test on real devices before relying on it for attendance decisions.
+
+## Build status
+Source and Firestore integration have been added to the repository. An installable APK/IPA has not been built or device-tested yet; native Firebase registration and a Flutter build environment are still required.
