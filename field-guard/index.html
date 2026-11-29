@@ -207,6 +207,7 @@ async function verifyAdmin(user){
   document.getElementById('employeeName').textContent=employee.data().name||'العامل';
   document.getElementById('employeeInfo').textContent=(employee.data().zone||'')+' • '+(employee.data().shift||'');
   document.getElementById('employeeCode').textContent=employee.data().workerCode||'—';
+  window.fieldGuardManagerUid=employee.data().managerUid||null;
   await loadEmployeePortal();return true;
  }
  await auth.signOut();document.getElementById('loginError').textContent='الحساب غير معتمد داخل FIELD GUARD.';return false;
@@ -324,7 +325,17 @@ function openPermissionSettings(kind){
  if(!opened){$('modalBody').innerHTML='<p>افتح قائمة Chrome ⋮ ثم «إعدادات» ← «إعدادات الموقع» ← '+(kind==='camera'?'الكاميرا':kind==='location'?'الموقع':'الإشعارات')+'، واختر «سماح» لموقع FIELD GUARD.</p><p class="muted">بعد تغيير الإذن ارجع للتطبيق واضغط إعادة المحاولة.</p><div class="actions"><button class="btn gold" onclick="closeModal()">رجوع للتطبيق</button></div>'}
 }
 
-async function approveWorker(id){if(!['owner','admin','manager'].includes(currentRole))return toast('غير مصرح بالموافقة');try{const changes={active:true,status:'active',approvedAt:firebase.firestore.FieldValue.serverTimestamp(),approvedBy:currentUser.uid};if(currentRole==='manager'){changes.managerUid=currentUser.uid;changes.teamId=currentUser.uid}await db.collection('employees').doc(String(id)).update(changes);const w=state.workers.find(x=>String(x.id)===String(id));if(w){Object.assign(w,changes);w.active=true;w.status='active'}render();toast('تم تفعيل حساب العامل')}catch(e){toast('تعذرت الموافقة: '+e.message)}}
+async function approveWorker(id){
+ if(!['owner','admin','manager'].includes(currentRole))return toast('غير مصرح بالموافقة');
+ try{
+  const worker=state.workers.find(x=>String(x.id)===String(id));
+  const managerUid=currentRole==='manager'?currentUser.uid:(worker?.managerUid||currentUser.uid);
+  const changes={active:true,status:'active',managerUid,teamId:worker?.teamId||managerUid,approvedAt:firebase.firestore.FieldValue.serverTimestamp(),approvedBy:currentUser.uid};
+  await db.collection('employees').doc(String(id)).update(changes);
+  if(worker){Object.assign(worker,changes);worker.active=true;worker.status='active'}
+  render();toast('تم تفعيل حساب العامل');
+ }catch(e){toast('تعذرت الموافقة: '+e.message)}
+}
 async function addWorker(){
  const name=$('wName').value.trim(),email=$('wEmail').value.trim(),password=$('wPassword').value;
  if(!name||!email||password.length<6)return toast('أدخل الاسم والبريد وكلمة مرور من 6 أحرف على الأقل');
@@ -340,7 +351,9 @@ async function addWorker(){
 }
 async function loadEmployeePortal(){
  const payrollPromise=db.collection('payroll').where('employeeId','==',currentUser.uid).get();
- const [rows,club,payrollRows]=await Promise.all([db.collection('attendance').where('employeeId','==',currentUser.uid).get(),db.collection('settings').doc('club').get(),payrollPromise]);
+ const settingsId=window.fieldGuardManagerUid?'manager_'+window.fieldGuardManagerUid:'club';
+ const [rows,teamSettings,payrollRows]=await Promise.all([db.collection('attendance').where('employeeId','==',currentUser.uid).get(),db.collection('settings').doc(settingsId).get(),payrollPromise]);
+ const club=teamSettings.exists?teamSettings:(settingsId==='club'?teamSettings:await db.collection('settings').doc('club').get());
  subscribeUniformChecks();
  window.fieldGuardClubSettings=club.exists?club.data():{};
  const docs=rows.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.clientTime||'').localeCompare(String(a.clientTime||'')));
