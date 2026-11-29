@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleDisplayName</key><string>FIELD GUARD</string>
+  <key>NSLocationWhenInUseUsageDescription</key><string>يستخدم FIELD GUARD موقعك لتسجيل الحضور ومتابعة موقعك أثناء وردية العمل بعد موافقتك.</string>
+  <key>NSLocationAlwaysAndWhenInUseUsageDescription</key><string>يستمر تحديث موقعك أثناء وردية العمل حتى عند قفل الشاشة، ويتوقف عند تسجيل الانصراف.</string>
+  <key>UIBackgroundModes</key><array><string>location</string></array>
+</dict></plist>
