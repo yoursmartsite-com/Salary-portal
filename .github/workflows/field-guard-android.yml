@@ -33,11 +33,11 @@ jobs:
           from pathlib import Path
           settings = Path('/tmp/fgbuild/android/settings.gradle.kts')
           s = settings.read_text()
-          s = s.replace('plugins {', 'plugins {\\n    id("com.google.gms.google-services") version "4.4.2" apply false', 1)
+          s = s.replace('plugins {', 'plugins {' + chr(10) + '    id("com.google.gms.google-services") version "4.4.2" apply false', 1)
           settings.write_text(s)
           app = Path('/tmp/fgbuild/android/app/build.gradle.kts')
           s = app.read_text()
-          s = s.replace('plugins {', 'plugins {\\n    id("com.google.gms.google-services")', 1)
+          s = s.replace('plugins {', 'plugins {' + chr(10) + '    id("com.google.gms.google-services")', 1)
           import re
           s = re.sub(r'namespace = "[^"]+"', 'namespace = "com.fieldguard.mobile"', s, count=1)
           s = re.sub(r'applicationId = "[^"]+"', 'applicationId = "com.fieldguard.mobile"', s, count=1)
