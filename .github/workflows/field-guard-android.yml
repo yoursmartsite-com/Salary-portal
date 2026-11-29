@@ -4,201 +4,53 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'field-guard/**'
+      - 'field-guard/mobile/**'
       - '.github/workflows/field-guard-android.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Create standalone Android WebView project
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android scaffold and configure Firebase
         run: |
-          mkdir -p fg-android/app/src/main/java/com/fieldguard/app
-          mkdir -p fg-android/app/src/main/res/values
-          cat > fg-android/settings.gradle <<'EOF'
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-          rootProject.name = "FieldGuard"
-          include(":app")
-          EOF
-          cat > fg-android/build.gradle <<'EOF'
-          plugins {
-              id 'com.android.application' version '8.7.3' apply false
-          }
-          EOF
-          cat > fg-android/gradle.properties <<'EOF'
-          org.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8
-          android.useAndroidX=true
-          EOF
-          cat > fg-android/app/build.gradle <<'EOF'
-          plugins { id 'com.android.application' }
-          android {
-              namespace 'com.fieldguard.app'
-              compileSdk 35
-              defaultConfig {
-                  applicationId 'com.fieldguard.app'
-                  minSdk 23
-                  targetSdk 35
-                  versionCode 1
-                  versionName '1.0.0'
-              }
-          }
-          EOF
-          cat > fg-android/app/src/main/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.CAMERA" />
-              <uses-feature android:name="android.hardware.camera" android:required="false" />
-              <application
-                  android:theme="@style/AppTheme"
-                  android:label="FIELD GUARD"
-                  android:usesCleartextTraffic="false"
-                  android:hardwareAccelerated="true"
-                  android:allowBackup="false"
-                  android:supportsRtl="true">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true"
-                      android:configChanges="orientation|screenSize|keyboardHidden">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-          cat > fg-android/app/src/main/res/values/styles.xml <<'EOF'
-          <resources>
-              <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-                  <item name="android:fontFamily">sans</item>
-                  <item name="android:colorAccent">#D4A84F</item>
-                  <item name="android:statusBarColor">#101923</item>
-                  <item name="android:navigationBarColor">#101923</item>
-                  <item name="android:windowLightStatusBar">false</item>
-              </style>
-          </resources>
-          EOF
-          cat > fg-android/app/src/main/java/com/fieldguard/app/MainActivity.java <<'EOF'
-          package com.fieldguard.app;
-
-          import android.app.Activity;
-          import android.os.Bundle;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import android.webkit.PermissionRequest;
-          import android.Manifest;
-          import android.content.pm.PackageManager;
-
-          public class MainActivity extends Activity {
-              private WebView webView;
-              private PermissionRequest pendingCameraRequest;
-              private static final int CAMERA_PERMISSION = 4103;
-
-              @Override public void onCreate(Bundle state) {
-                  super.onCreate(state);
-                  getWindow().setStatusBarColor(android.graphics.Color.rgb(16,25,35));
-                  getWindow().setNavigationBarColor(android.graphics.Color.rgb(16,25,35));
-                  webView = new WebView(this);
-                  setContentView(webView);
-                  WebSettings settings = webView.getSettings();
-                  settings.setUserAgentString(settings.getUserAgentString() + " FieldGuardNativeApp");
-                  settings.setJavaScriptEnabled(true);
-                  settings.setDomStorageEnabled(true);
-                  settings.setDatabaseEnabled(true);
-                  settings.setAllowFileAccess(true);
-                  settings.setMediaPlaybackRequiresUserGesture(false);
-                  webView.setWebViewClient(new WebViewClient());
-                  webView.setWebChromeClient(new WebChromeClient() {
-                      @Override public void onPermissionRequest(PermissionRequest request) {
-                          runOnUiThread(() -> {
-                              boolean asksCamera = false;
-                              for (String resource : request.getResources()) {
-                                  if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) asksCamera = true;
-                              }
-                              if (!asksCamera) { request.deny(); return; }
-                              if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                                  request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
-                              } else {
-                                  pendingCameraRequest = request;
-                                  requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION);
-                              }
-                          });
-                      }
-                      @Override public void onPermissionRequestCanceled(PermissionRequest request) {
-                          if (pendingCameraRequest == request) pendingCameraRequest = null;
-                      }
-                  });
-                  if (state == null) webView.loadUrl("https://yoursmartsite-com.github.io/Salary-portal/field-guard/");
-                  else webView.restoreState(state);
-              }
-
-              @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-                  super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-                  if (requestCode == CAMERA_PERMISSION && pendingCameraRequest != null) {
-                      if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                          pendingCameraRequest.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
-                      } else {
-                          pendingCameraRequest.deny();
-                      }
-                      pendingCameraRequest = null;
-                  }
-              }
-
-              @Override protected void onSaveInstanceState(Bundle outState) {
-                  super.onSaveInstanceState(outState);
-                  if (webView != null) webView.saveState(outState);
-              }
-
-              @Override public void onBackPressed() {
-                  if (webView != null && webView.canGoBack()) webView.goBack();
-                  else super.onBackPressed();
-              }
-
-              @Override protected void onDestroy() {
-                  if (pendingCameraRequest != null) pendingCameraRequest.deny();
-                  if (webView != null) webView.destroy();
-                  super.onDestroy();
-              }
-          }
-          EOF
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+          flutter create --platforms=android --org com.fieldguard --project-name field_guard_mobile /tmp/fgbuild
+          cp field-guard/mobile/pubspec.yaml /tmp/fgbuild/pubspec.yaml
+          rm -rf /tmp/fgbuild/lib
+          cp -R field-guard/mobile/lib /tmp/fgbuild/lib
+          mkdir -p /tmp/fgbuild/android/app/src/main/kotlin/com/fieldguard/mobile
+          cp field-guard/mobile/android/app/src/main/kotlin/com/fieldguard/mobile/MainActivity.kt /tmp/fgbuild/android/app/src/main/kotlin/com/fieldguard/mobile/MainActivity.kt
+          cp field-guard/mobile/android/app/src/main/AndroidManifest.xml /tmp/fgbuild/android/app/src/main/AndroidManifest.xml
+          cp field-guard/mobile/android/app/google-services.json /tmp/fgbuild/android/app/google-services.json
+          python3 - <<'PY'
+          from pathlib import Path
+          settings = Path('/tmp/fgbuild/android/settings.gradle.kts')
+          s = settings.read_text()
+          s = s.replace('plugins {', 'plugins {\\n    id("com.google.gms.google-services") version "4.4.2" apply false', 1)
+          settings.write_text(s)
+          app = Path('/tmp/fgbuild/android/app/build.gradle.kts')
+          s = app.read_text()
+          s = s.replace('plugins {', 'plugins {\\n    id("com.google.gms.google-services")', 1)
+          import re
+          s = re.sub(r'namespace = "[^"]+"', 'namespace = "com.fieldguard.mobile"', s, count=1)
+          s = re.sub(r'applicationId = "[^"]+"', 'applicationId = "com.fieldguard.mobile"', s, count=1)
+          app.write_text(s)
+          PY
+      - name: Resolve packages
+        working-directory: /tmp/fgbuild
+        run: flutter pub get
+      - name: Build release APK
+        working-directory: /tmp/fgbuild
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
         with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
-
-      - name: Install Android platform and Gradle
-        run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
-          curl -L --retry 3 -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
-          unzip -q /tmp/gradle.zip -d /tmp
-
-      - name: Build FIELD GUARD APK
-        run: /tmp/gradle-8.9/bin/gradle --no-daemon -p fg-android assembleDebug
-
-      - name: Prepare APK
-        run: cp fg-android/app/build/outputs/apk/debug/app-debug.apk FIELD-GUARD.apk
-
-      - name: Publish downloadable APK
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: field-guard-latest
-          name: FIELD GUARD Android
-          body: "FIELD GUARD Android installer. The app loads the live FIELD GUARD service and requires an internet connection."
-          files: FIELD-GUARD.apk
-          overwrite_files: true
-          make_latest: false
+          name: FIELD-GUARD-APK
+          path: /tmp/fgbuild/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
