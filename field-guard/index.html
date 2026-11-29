@@ -84,8 +84,9 @@ let currentRole=null,currentUser=null,cloudReady=false,authBusy=false;
 async function loadCloudState(){
  const managerMode=currentRole==='manager';
  const scopedRead=(name)=>managerMode?db.collection(name).where('managerUid','==',currentUser.uid).get():db.collection(name).get();
+ const employeeRead=managerMode?Promise.all([db.collection('employees').where('managerUid','==',currentUser.uid).get(),db.collection('employees').where('status','==','pending').get()]).then(parts=>({docs:[...parts[0].docs,...parts[1].docs.filter(p=>!parts[0].docs.some(o=>o.id===p.id))]})):scopedRead('employees');
  const [employees,attendance,rounds,zones,settings]=await Promise.all([
-  scopedRead('employees'),scopedRead('attendance'),scopedRead('inspection_rounds'),scopedRead('work_areas'),db.collection('settings').doc(managerMode?'manager_'+currentUser.uid:'club').get()
+  employeeRead,scopedRead('attendance'),scopedRead('inspection_rounds'),scopedRead('work_areas'),db.collection('settings').doc(managerMode?'manager_'+currentUser.uid:'club').get()
  ]);
  state.workers=employees.docs.map(d=>({id:d.id,...d.data()}));
  state.attendance=attendance.docs.map(d=>({id:d.id,...d.data(),time:d.data().timeLabel||''}));
@@ -159,7 +160,7 @@ function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add(
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
 function openModal(type){$('modal').classList.remove('hidden');if(type==='worker'){$('modalTitle').textContent='إضافة عامل جديد';$('modalBody').innerHTML='<div class="formgrid"><div class="field"><label>اسم العامل</label><input id="wName" required></div><div class="field"><label>بريد دخول العامل</label><input id="wEmail" type="email" required></div><div class="field"><label>كلمة مرور مؤقتة</label><input id="wPassword" type="password" minlength="6" required></div><div class="field"><label>رقم الهاتف</label><input id="wPhone" inputmode="tel"></div><div class="field"><label>منطقة العمل</label><select id="wZone">'+state.zones.map(z=>'<option>'+z+'</option>').join('')+'</select></div><div class="field"><label>الوردية</label><select id="wShift"><option>صباحية</option><option>مسائية</option><option>ليلية</option></select></div></div><div class="actions"><button class="btn gold" onclick="addWorker()">حفظ العامل</button></div>'}}
 function closeModal(){$('modal').classList.add('hidden')}
-async function approveWorker(id){if(!['owner','admin'].includes(currentRole))return toast('الموافقة متاحة للإدارة فقط');try{await db.collection('employees').doc(String(id)).update({active:true,status:'active',approvedAt:firebase.firestore.FieldValue.serverTimestamp(),approvedBy:currentUser.uid});const w=state.workers.find(x=>String(x.id)===String(id));if(w){w.active=true;w.status='active'}render();toast('تم تفعيل حساب العامل')}catch(e){toast('تعذرت الموافقة: '+e.message)}}
+async function approveWorker(id){if(!['owner','admin','manager'].includes(currentRole))return toast('غير مصرح بالموافقة');try{const changes={active:true,status:'active',approvedAt:firebase.firestore.FieldValue.serverTimestamp(),approvedBy:currentUser.uid};if(currentRole==='manager'){changes.managerUid=currentUser.uid;changes.teamId=currentUser.uid}await db.collection('employees').doc(String(id)).update(changes);const w=state.workers.find(x=>String(x.id)===String(id));if(w){Object.assign(w,changes);w.active=true;w.status='active'}render();toast('تم تفعيل حساب العامل')}catch(e){toast('تعذرت الموافقة: '+e.message)}}
 async function addWorker(){
  const name=$('wName').value.trim(),email=$('wEmail').value.trim(),password=$('wPassword').value;
  if(!name||!email||password.length<6)return toast('أدخل الاسم والبريد وكلمة مرور من 6 أحرف على الأقل');
