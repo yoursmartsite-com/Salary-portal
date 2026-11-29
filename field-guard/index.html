@@ -222,6 +222,22 @@ function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add(
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
 function openModal(type){$('modal').classList.remove('hidden');if(type==='worker'){$('modalTitle').textContent='إضافة عامل جديد';$('modalBody').innerHTML='<div class="formgrid"><div class="field"><label>اسم العامل</label><input id="wName" required></div><div class="field"><label>بريد دخول العامل</label><input id="wEmail" type="email" required></div><div class="field"><label>كلمة مرور مؤقتة</label><input id="wPassword" type="password" minlength="6" required></div><div class="field"><label>رقم الهاتف</label><input id="wPhone" inputmode="tel"></div><div class="field"><label>منطقة العمل</label><select id="wZone">'+state.zones.map(z=>'<option>'+z+'</option>').join('')+'</select></div><div class="field"><label>الوردية</label><select id="wShift"><option>صباحية</option><option>مسائية</option><option>ليلية</option></select></div></div><div class="actions"><button class="btn gold" onclick="addWorker()">حفظ العامل</button></div>'}}
 function closeModal(){$('modal').classList.add('hidden')}
+function showPermissionHelp(kind,detail=''){
+ const names={camera:'الكاميرا',location:'الموقع الجغرافي',notifications:'الإشعارات'};
+ const name=names[kind]||'الإذن';
+ const body=kind==='camera'?'اسمح للمتصفح باستخدام الكاميرا حتى يقدر العامل يلتقط صورة مباشرة.':kind==='location'?'اسمح للمتصفح بالوصول إلى الموقع، وفعّل خدمة الموقع وGPS من الهاتف.':'اسمح بالإشعارات حتى تصلك تنبيهات الإنذار.';
+ $('modalTitle').textContent='إذن '+name+' مطلوب';
+ $('modalBody').innerHTML='<p>'+body+'</p><p class="muted">لو كنت رفضت الإذن قبل كده، افتح إعدادات الموقع من الزر التالي، ثم غيّر الإذن إلى «سماح» وارجع للتطبيق.</p>'+(detail?'<p class="muted">'+detail+'</p>':'')+'<div class="actions"><button class="btn gold" onclick="openPermissionSettings(\''+kind+'\')">فتح إعدادات الأذونات</button><button class="btn" onclick="closeModal()">إغلاق</button></div>';
+ $('modal').classList.remove('hidden');
+}
+function openPermissionSettings(kind){
+ const bridge=window.FieldGuardNative;
+ if(bridge&&typeof bridge.openAppSettings==='function'){bridge.openAppSettings();return}
+ const site=encodeURIComponent(location.origin),url='chrome://settings/content/siteDetails?site='+site;
+ const opened=window.open(url,'_blank');
+ if(!opened){$('modalBody').innerHTML='<p>افتح قائمة Chrome ⋮ ثم «إعدادات» ← «إعدادات الموقع» ← '+(kind==='camera'?'الكاميرا':kind==='location'?'الموقع':'الإشعارات')+'، واختر «سماح» لموقع FIELD GUARD.</p><p class="muted">بعد تغيير الإذن ارجع للتطبيق واضغط إعادة المحاولة.</p><div class="actions"><button class="btn gold" onclick="closeModal()">رجوع للتطبيق</button></div>'}
+}
+
 async function approveWorker(id){if(!['owner','admin','manager'].includes(currentRole))return toast('غير مصرح بالموافقة');try{const changes={active:true,status:'active',approvedAt:firebase.firestore.FieldValue.serverTimestamp(),approvedBy:currentUser.uid};if(currentRole==='manager'){changes.managerUid=currentUser.uid;changes.teamId=currentUser.uid}await db.collection('employees').doc(String(id)).update(changes);const w=state.workers.find(x=>String(x.id)===String(id));if(w){Object.assign(w,changes);w.active=true;w.status='active'}render();toast('تم تفعيل حساب العامل')}catch(e){toast('تعذرت الموافقة: '+e.message)}}
 async function addWorker(){
  const name=$('wName').value.trim(),email=$('wEmail').value.trim(),password=$('wPassword').value;
@@ -315,7 +331,7 @@ async function startAttendanceCamera(){
   attendanceCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:1280}}});
   video.srcObject=attendanceCameraStream;video.classList.remove('hidden');await video.play();
   $('capturePhotoBtn').disabled=false;$('retakePhotoBtn').disabled=true;$('employeeActionStatus').textContent='الكاميرا الأمامية جاهزة. التقط صورة مباشرة الآن.';
- }catch(e){$('employeeActionStatus').textContent='تعذر فتح الكاميرا: '+(e.message||e.name)+' — تأكد من السماح بإذن الكاميرا.'}
+ }catch(e){$('employeeActionStatus').textContent='تعذر فتح الكاميرا: '+(e.message||e.name);showPermissionHelp('camera',e.name||e.message||'');}
 }
 function captureAttendancePhoto(){
  const video=$('attendanceCamera'),canvas=$('attendanceCapture');
@@ -345,7 +361,7 @@ async function submitEmployeeAttendance(type){
   const emp=(await db.collection('employees').doc(currentUser.uid).get()).data()||{},stamp=Date.now(),timeLabel=now();
   await db.collection('attendance').doc(currentUser.uid+'_'+stamp).set({employeeId:currentUser.uid,employeeName:emp.name||'العامل',worker:emp.name||'العامل',type,timeLabel,dayKey:dayKey(),clientTime:new Date().toISOString(),latitude:pos.coords.latitude,longitude:pos.coords.longitude,distanceMeters:distance,managerUid:emp.managerUid||null,photoData:attendancePhotoData,photoMime:'image/jpeg',photoCapturedAt:new Date().toISOString(),captureMethod:'live-camera'});
   attendancePhotoData=null;$('attendancePhotoPreview').classList.add('hidden');$('attendancePhotoPreview').removeAttribute('src');$('capturePhotoBtn').disabled=true;$('retakePhotoBtn').disabled=true;$('employeeActionStatus').textContent='تم تسجيل '+type+' بالصورة المباشرة والموقع.';await loadEmployeePortal();
- }catch(e){$('employeeActionStatus').textContent='لم يتم التسجيل: '+(e.code||e.message||'تحقق من أذونات الكاميرا والموقع والصلاحيات')}
+ }catch(e){$('employeeActionStatus').textContent='لم يتم التسجيل: '+(e.code||e.message||'تحقق من أذونات الكاميرا والموقع والصلاحيات');if(e.code===1||e.code==='PERMISSION_DENIED')showPermissionHelp('location',e.message||'تم رفض إذن الموقع.')}
 }
 async function recordAttendance(){const id=$('attWorker').value,w=state.workers.find(x=>String(x.id)===String(id));if(!w)return toast('أضف عاملاً أولاً');const type=$('attType').value,lat=Number(state.settings?.lat),lng=Number(state.settings?.lng),radius=Math.max(30,Number(state.settings?.radius)||150);if(!Number.isFinite(lat)||!Number.isFinite(lng)||!lat||!lng)return toast('حدد موقع الملعب ونطاق السماح من الإعدادات أولاً');if(!navigator.geolocation)return toast('تحديد الموقع غير مدعوم على هذا الجهاز');$('geoStatus').textContent='جارٍ التحقق من موقع الجهاز…';try{const p=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000,maximumAge:0}));coords={lat:p.coords.latitude,lng:p.coords.longitude};const distance=Math.round(metersBetween(lat,lng,coords.lat,coords.lng));$('geoStatus').textContent='المسافة عن نقطة الملعب: '+distance+' متر';if(distance>radius){toast('تم رفض التسجيل: أنت خارج نطاق الملعب ('+distance+' متر)');return}const todayKey=dayKey(),last=state.attendance.find(a=>String(a.employeeId||a.id)===String(w.id)&&a.dayKey===todayKey);if(type==='حضور'&&last&&last.type==='حضور'){toast('العامل مسجل حضوره بالفعل اليوم');return}if(type==='انصراف'&&(!last||last.type!=='حضور')){toast('لا يمكن تسجيل الانصراف قبل تسجيل الحضور');return}const stamp=Date.now();state.attendance.unshift({id:stamp,employeeId:String(w.id),worker:w.name,type,time:now(),dayKey:todayKey,coords:coords.lat.toFixed(6)+', '+coords.lng.toFixed(6),latitude:coords.lat,longitude:coords.lng,distanceMeters:distance,clientTime:new Date().toISOString()});state.events=state.events||[];state.events.unshift({text:type+' — '+w.name+' ('+distance+'م من نقطة الملعب)',time:now()});const saved=await save();if(saved)toast('تم تسجيل الحركة وحفظها سحابياً')}catch(e){$('geoStatus').textContent='تعذر التحقق من الموقع';toast('لم يتم التسجيل: فعّل إذن الموقع وحاول مرة أخرى')}}
 async function getLocation(setClub=false){
@@ -361,7 +377,7 @@ async function getLocation(setClub=false){
   else show('تم تحديد الموقع: '+coords.lat.toFixed(5)+', '+coords.lng.toFixed(5));
  }catch(e){
   const messages={1:'تم رفض إذن الموقع. افتح إعدادات الموقع للمتصفح واسمح بالموقع أثناء الاستخدام، ثم أعد المحاولة.',2:'تعذر معرفة موقع الجهاز. فعّل GPS وخدمات الموقع وحاول في مكان مفتوح.',3:'انتهت مهلة تحديد الموقع. تأكد من تشغيل GPS والإنترنت ثم حاول مرة أخرى.'};
-  show('تعذر تحديد الموقع: '+(messages[e.code]||e.message||'خطأ غير معروف'));
+  show('تعذر تحديد الموقع: '+(messages[e.code]||e.message||'خطأ غير معروف'));if(e.code===1)showPermissionHelp('location',messages[e.code]);
  }
 }
 async function newRound(){
