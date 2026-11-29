@@ -111,6 +111,21 @@ service cloud.firestore {
       allow delete: if isOwner() || managerOwns(resource.data);
     }
 
+    match /payroll/{payrollId} {
+      allow read: if activeAdminRole()
+        || managerOwns(resource.data)
+        || (isActiveEmployee() && resource.data.employeeId == request.auth.uid);
+      allow create: if activeAdminRole()
+        || (isManager() && request.resource.data.managerUid == request.auth.uid
+          && request.resource.data.employeeId is string
+          && get(/databases/$(database)/documents/employees/$(request.resource.data.employeeId)).data.managerUid == request.auth.uid);
+      allow update: if activeAdminRole()
+        || (managerOwns(resource.data)
+          && request.resource.data.managerUid == request.auth.uid
+          && request.resource.data.employeeId == resource.data.employeeId);
+      allow delete: if activeAdminRole() || managerOwns(resource.data);
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 })
