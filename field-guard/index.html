@@ -212,7 +212,7 @@ async function verifyAdmin(user){
  }
  await auth.signOut();document.getElementById('loginError').textContent='الحساب غير معتمد داخل FIELD GUARD.';return false;
 }
-async function logout(){cloudReady=false;currentUser=null;currentRole=null;await auth.signOut();document.getElementById('employeePortal').classList.add('hidden');document.querySelector('.app').classList.remove('hidden');document.getElementById('authGate').classList.remove('hidden')}
+async function logout(){cloudReady=false;if(uniformChecksUnsub){uniformChecksUnsub();uniformChecksUnsub=null}if(managerRoundsUnsub){managerRoundsUnsub();managerRoundsUnsub=null}if(uniformTimer){clearInterval(uniformTimer);uniformTimer=null}if(managerRoundsTimer){clearInterval(managerRoundsTimer);managerRoundsTimer=null}if(attendanceCameraStream){attendanceCameraStream.getTracks().forEach(t=>t.stop());attendanceCameraStream=null}attendancePhotoData=null;window.fieldGuardUniformChecks=[];window.fieldGuardSeenUniformChecks=null;currentUser=null;currentRole=null;await auth.signOut();document.getElementById('employeePortal').classList.add('hidden');document.querySelector('.app').classList.remove('hidden');document.getElementById('authGate').classList.remove('hidden')}
 function toggleSignup(show){$('loginForm').classList.toggle('hidden',show);$('showSignup').classList.toggle('hidden',show);$('signupForm').classList.toggle('hidden',!show);$('loginError').textContent='';$('signupError').textContent=''}
 async function registerWorker(e){
  e.preventDefault();const msg=$('signupError'),name=$('signupName').value.trim(),phone=$('signupPhone').value.trim(),email=$('signupEmail').value.trim(),password=$('signupPassword').value,confirmPassword=$('signupConfirm').value;
