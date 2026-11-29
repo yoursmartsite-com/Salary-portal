@@ -188,18 +188,22 @@ class _WorkerTrackingPageState extends State<WorkerTrackingPage> {
 
   Future<void> _startTracking() async {
     if (_tracking || _user == null) return;
+    _tracking = true;
     if (!await Geolocator.isLocationServiceEnabled()) {
+      _tracking = false;
       if (mounted) setState(() => _message = 'فعّل خدمة الموقع GPS لبدء متابعة الوردية');
       return;
     }
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
     if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+      _tracking = false;
       if (mounted) setState(() => _message = 'اسمح للتطبيق باستخدام الموقع حتى يبدأ التتبع');
       return;
     }
     if (permission == LocationPermission.whileInUse) permission = await Geolocator.requestPermission();
     if (permission != LocationPermission.always) {
+      _tracking = false;
       if (mounted) setState(() => _message = 'للتتبع في الخلفية اختر إذن الموقع "السماح طوال الوقت / Always"');
       await Geolocator.openAppSettings();
       return;
@@ -224,10 +228,9 @@ class _WorkerTrackingPageState extends State<WorkerTrackingPage> {
           pauseLocationUpdatesAutomatically: false,
           showBackgroundLocationIndicator: true);
 
-    _tracking = true;
     if (mounted) setState(() => _message = 'التتبع نشط أثناء الوردية');
     _positionSub = Geolocator.getPositionStream(locationSettings: settings).listen(_savePosition,
-      onError: (e) { if (mounted) setState(() => _message = 'مشكلة في تحديث الموقع: $e'); });
+      onError: (e) { _tracking = false; if (mounted) setState(() => _message = 'مشكلة في تحديث الموقع: $e'); });
   }
 
   Future<void> _savePosition(Position p) async {
