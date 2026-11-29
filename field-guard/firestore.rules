@@ -125,8 +125,11 @@ service cloud.firestore {
     }
     match /worker_locations/{uid} {
       allow get: if activeAdminRole()
-        || managerOwns(resource.data)
-        || (isActiveEmployee() && request.auth.uid == uid);
+        || (signedIn() && request.auth.uid == uid)
+        || (isManager()
+          && exists(/databases/$(database)/documents/employees/$(uid))
+          && get(/databases/$(database)/documents/employees/$(uid)).data.managerUid == request.auth.uid)
+        || managerOwns(resource.data);
       allow list: if activeAdminRole() || managerOwns(resource.data);
       allow create, update: if isActiveEmployee()
         && request.auth.uid == uid
