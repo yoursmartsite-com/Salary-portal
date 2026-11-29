@@ -123,6 +123,34 @@ service cloud.firestore {
           && request.resource.data.managerUid == request.auth.uid);
       allow delete: if isOwner() || managerOwns(resource.data);
     }
+    match /worker_locations/{uid} {
+      allow get: if activeAdminRole()
+        || managerOwns(resource.data)
+        || (isActiveEmployee() && request.auth.uid == uid);
+      allow list: if activeAdminRole() || managerOwns(resource.data);
+      allow create, update: if isActiveEmployee()
+        && request.auth.uid == uid
+        && request.resource.data.employeeId == uid
+        && request.resource.data.managerUid == get(employeeDoc()).data.managerUid
+        && request.resource.data.latitude is number
+        && request.resource.data.longitude is number
+        && request.resource.data.tracking is bool;
+      allow delete: if activeAdminRole() || managerOwns(resource.data);
+    }
+
+    match /location_history/{uid}/points/{pointId} {
+      allow read: if activeAdminRole()
+        || managerOwns(resource.data)
+        || (isActiveEmployee() && request.auth.uid == uid);
+      allow create: if isActiveEmployee()
+        && request.auth.uid == uid
+        && request.resource.data.employeeId == uid
+        && request.resource.data.managerUid == get(employeeDoc()).data.managerUid
+        && request.resource.data.latitude is number
+        && request.resource.data.longitude is number;
+      allow update, delete: if activeAdminRole() || managerOwns(resource.data);
+    }
+
     match /payroll/{payrollId} {
       allow read: if activeAdminRole()
         || managerOwns(resource.data)
