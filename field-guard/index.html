@@ -96,6 +96,7 @@ body.fieldguard-native #installAppBtn{display:none!important}
 <script>
 const firebaseConfig={apiKey:"AIzaSyBcAKNEFLwqfnqJt18RsjBjvKIL--e4Tc0",authDomain:"field-guard-4cbb8.firebaseapp.com",projectId:"field-guard-4cbb8",storageBucket:"field-guard-4cbb8.firebasestorage.app",messagingSenderId:"410116232722",appId:"1:410116232722:web:4da348b3f3f691107a6acb"};
 firebase.initializeApp(firebaseConfig);
+if(navigator.userAgent.includes('FieldGuardNativeApp'))document.body.classList.add('fieldguard-native');
 const auth=firebase.auth();
 const db=firebase.firestore();
 
