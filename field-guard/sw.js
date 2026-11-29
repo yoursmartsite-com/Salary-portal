@@ -1,4 +1,4 @@
-const C='field-guard-v6';
+const C='field-guard-v7';
 const A=['./','./index.html','./manifest.json'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('field-guard-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
