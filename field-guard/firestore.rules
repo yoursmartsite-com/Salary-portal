@@ -56,8 +56,15 @@ service cloud.firestore {
     }
 
     match /worker_codes/{code} {
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-        && code.size() == 6 && code.matches('^[0-9]+$');
+      allow create: if code.size() == 6 && code.matches('^[0-9]+$')
+        && (
+          (signedIn() && request.resource.data.uid == request.auth.uid)
+          || (activeAdminRole() && request.resource.data.uid is string
+            && exists(/databases/$(database)/documents/employees/$(request.resource.data.uid)))
+          || (isManager() && request.resource.data.uid is string
+            && exists(/databases/$(database)/documents/employees/$(request.resource.data.uid))
+            && get(/databases/$(database)/documents/employees/$(request.resource.data.uid)).data.managerUid == request.auth.uid)
+        );
       allow get, list, update: if false;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
@@ -115,23 +122,6 @@ service cloud.firestore {
           && request.resource.data.managerUid == request.auth.uid);
       allow delete: if isOwner() || managerOwns(resource.data);
     }
-
-    match /worker_codes/{code} {
-      allow create: if code.size() == 6 && code.matches('^[0-9]+
-  }
-})
-        && (
-          (signedIn() && request.resource.data.uid == request.auth.uid)
-          || (activeAdminRole() && request.resource.data.uid is string
-            && exists(/databases/$(database)/documents/employees/$(request.resource.data.uid)))
-          || (isManager() && request.resource.data.uid is string
-            && exists(/databases/$(database)/documents/employees/$(request.resource.data.uid))
-            && get(/databases/$(database)/documents/employees/$(request.resource.data.uid)).data.managerUid == request.auth.uid)
-        );
-      allow get, list, update: if false;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
-    }
-
     match /payroll/{payrollId} {
       allow read: if activeAdminRole()
         || managerOwns(resource.data)
@@ -147,7 +137,6 @@ service cloud.firestore {
           && request.resource.data.employeeId == resource.data.employeeId);
       allow delete: if activeAdminRole() || managerOwns(resource.data);
     }
-
     match /{document=**} { allow read, write: if false; }
   }
 }
