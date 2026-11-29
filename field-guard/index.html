@@ -18,6 +18,59 @@ body{min-width:0}
 .auth-shell,.auth-content,.auth-visual{min-width:0;max-width:100%}
 @media(max-width:650px){.auth-screen{padding:14px}.auth-shell{width:100%;max-width:430px;grid-template-columns:minmax(0,1fr)}.auth-content{width:100%;padding:28px 20px}}
 </style>
+<style id="mobile-layout-fix">
+*{min-width:0}
+html,body{max-width:100%;overflow-x:hidden}
+.app{width:100%;max-width:100%;padding:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.brand{flex:1 1 180px;min-width:0}
+.brand h1{font-size:clamp(16px,4vw,20px);letter-spacing:1px}
+.langbar{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:7px;align-items:center}
+.langbar .pill{margin-inline-start:auto}
+.layout,.main,.page,.panel,.tablewrap{min-width:0;max-width:100%}
+.side{min-width:0}
+.nav{gap:5px}
+.nav button{flex:0 0 auto}
+.tablewrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:650px){
+ .app{padding:10px}
+ .top{margin-bottom:14px}
+ .brand{flex:1 1 100%;justify-content:flex-start}
+ .langbar{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .langbar>*{min-width:0;white-space:nowrap}
+ .langbar .pill{margin:0;text-align:center;padding:8px 5px}
+ .langbar button{padding:9px 6px}
+ .side{padding:6px;border-radius:15px}
+ .nav{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ .nav::-webkit-scrollbar{display:none}
+ .nav button{padding:10px 12px;font-size:13px}
+ .heading h2{font-size:22px}
+ .panel{padding:12px}
+ #workers .tablewrap{overflow:visible}
+ #workers table{width:100%;min-width:0;border-collapse:separate;border-spacing:0 10px}
+ #workers thead{display:none}
+ #workers tbody,#workers tr,#workers td{display:block;width:100%}
+ #workers tbody tr{background:linear-gradient(145deg,#172735,#101a24);border:1px solid var(--line);border-radius:15px;padding:8px 12px;margin-bottom:10px}
+ #workers tbody td{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #263644;text-align:start;font-size:13px;overflow-wrap:anywhere}
+ #workers tbody td:last-child{border-bottom:0;justify-content:flex-start;flex-wrap:wrap}
+ #workers tbody td:before{content:attr(data-label);color:var(--muted);font-size:12px;flex:0 0 88px}
+ #workers tbody td:last-child:before{content:"الإجراءات"}
+ #workers tbody td .btn{white-space:nowrap}
+ #workers tbody td:nth-child(5) b{letter-spacing:2px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{min-width:0;padding:12px}
+ .stat strong{font-size:23px}
+ .formgrid{grid-template-columns:minmax(0,1fr)}
+ .foot{padding:10px 4px;font-size:10px}
+ #installAppBtn{bottom:calc(12px + env(safe-area-inset-bottom));left:12px;padding:10px 14px}
+}
+@media(max-width:380px){
+ .langbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .langbar .pill{grid-column:1/-1}
+ #workers tbody td:before{flex-basis:76px}
+}
+body.fieldguard-native #installAppBtn{display:none!important}
+</style>
 </head>
 <body><button id="installAppBtn" class="btn gold" style="position:fixed;z-index:40;bottom:18px;left:18px;border-radius:999px;padding:13px 18px;box-shadow:0 8px 28px #0008">⬇ تثبيت التطبيق</button>
 <div class="app">
@@ -237,7 +290,7 @@ function newRound(){if(!state.workers.length)return toast('أضف عمالاً �
 function addZone(){let z=prompt('اسم المنطقة الجديدة');if(z&&z.trim()){state.zones.push(z.trim());save()}}
 function saveSettings(){state.settings={club:$('clubName').value,radius:$('radius').value,lat:$('lat').value,lng:$('lng').value};save();$('settingsMsg').textContent='تم حفظ الإعدادات.'}
 function exportCsv(){let rows=[['العامل','الحركة','الوقت','الموقع'],...state.attendance.map(a=>[a.worker,a.type,a.time,a.coords])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='field-guard-attendance.csv';a.click();URL.revokeObjectURL(a.href)}
-function render(){const todayKey=dayKey(),todayRows=state.attendance.filter(a=>a.dayKey===todayKey),latestByWorker=new Map();todayRows.sort((a,b)=>String(b.clientTime||'').localeCompare(String(a.clientTime||''))).forEach(a=>{const k=String(a.employeeId||a.worker);if(!latestByWorker.has(k))latestByWorker.set(k,a)});const present=new Set([...latestByWorker.values()].filter(a=>a.type==='حضور').map(a=>String(a.employeeId||a.worker)));$('total').textContent=state.workers.length;$('present').textContent=present.size;$('absent').textContent=Math.max(0,state.workers.length-present.size);$('pending').textContent=state.rounds.filter(r=>r.status==='بانتظار التحقق').length;$('today').textContent=new Date().toLocaleDateString(language==='en'?'en-US':'ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' • متابعة الوردية';$('dashWorkers').innerHTML=state.workers.map(w=>{let a=latestByWorker.get(String(w.id))||latestByWorker.get(w.name);return '<tr><td><div class="worker"><span class="avatar">'+w.name[0]+'</span>'+w.name+'</div></td><td>'+w.zone+'</td><td>'+(a?a.time:'—')+'</td><td><span class="status '+(a?'':'out')+'">'+(a&&a.type==='حضور'?'حاضر':a&&a.type==='انصراف'?'انصرف':'لم يسجل')+'</span></td></tr>'}).join('')||'<tr><td colspan="4" class="empty">لا يوجد عمال</td></tr>';$('workersTable').innerHTML=state.workers.map(w=>'<tr><td>'+w.name+'</td><td>'+w.phone+'</td><td>'+w.zone+'</td><td>'+w.shift+'</td><td><b style="letter-spacing:3px">'+(w.workerCode||'—')+'</b></td><td><span class="status '+(w.active===false?'late':'')+'">'+(w.active===false?'قيد الموافقة':'نشط')+'</span></td><td>'+(w.status==='pending'?'<button class="btn small gold" onclick="approveWorker(&quot;'+w.id+'&quot;)">موافقة</button> ':'')+'<button class="btn small red" onclick="removeWorker(&quot;'+w.id+'&quot;)">حذف</button></td></tr>').join('');$('attWorker').innerHTML=state.workers.map(w=>'<option value="'+w.id+'">'+w.name+'</option>').join('');$('attendanceTable').innerHTML=state.attendance.map(a=>'<tr><td>'+a.worker+'</td><td>'+a.type+'</td><td>'+a.time+'</td><td>'+a.coords+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">لا توجد حركات مسجلة</td></tr>';$('activity').innerHTML=(state.events||[]).slice(0,6).map(e=>'<div class="event"><i class="dot"></i><div>'+e.text+'<small>'+e.time+'</small></div></div>').join('')||'<div class="empty">لا توجد أحداث بعد</div>';$('roundList').innerHTML=state.rounds.map(r=>'<div class="workerrow"><div><b>'+r.worker+'</b><div class="muted">'+r.time+'</div></div><div><span class="status late">'+r.status+'</span> <button class="btn small" onclick="resolveRound(&quot;'+r.id+'&quot;)">تأكيد ميداني</button></div></div>').join('')||'<div class="empty">لم يتم إنشاء جولات بعد</div>';$('zoneList').innerHTML=state.zones.map(z=>'<div class="workerrow"><b>'+z+'</b><span class="muted">'+state.workers.filter(w=>w.zone===z).length+' عامل</span></div>').join('');$('moves').textContent=state.attendance.length;$('roundCount').textContent=state.rounds.length;$('zoneCount').textContent=state.zones.length;if(state.settings){$('clubName').value=state.settings.club||'';$('radius').value=state.settings.radius||150;$('lat').value=state.settings.lat||'';$('lng').value=state.settings.lng||''}applyLanguage()}
+function render(){const todayKey=dayKey(),todayRows=state.attendance.filter(a=>a.dayKey===todayKey),latestByWorker=new Map();todayRows.sort((a,b)=>String(b.clientTime||'').localeCompare(String(a.clientTime||''))).forEach(a=>{const k=String(a.employeeId||a.worker);if(!latestByWorker.has(k))latestByWorker.set(k,a)});const present=new Set([...latestByWorker.values()].filter(a=>a.type==='حضور').map(a=>String(a.employeeId||a.worker)));$('total').textContent=state.workers.length;$('present').textContent=present.size;$('absent').textContent=Math.max(0,state.workers.length-present.size);$('pending').textContent=state.rounds.filter(r=>r.status==='بانتظار التحقق').length;$('today').textContent=new Date().toLocaleDateString(language==='en'?'en-US':'ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' • متابعة الوردية';$('dashWorkers').innerHTML=state.workers.map(w=>{let a=latestByWorker.get(String(w.id))||latestByWorker.get(w.name);return '<tr><td><div class="worker"><span class="avatar">'+w.name[0]+'</span>'+w.name+'</div></td><td>'+w.zone+'</td><td>'+(a?a.time:'—')+'</td><td><span class="status '+(a?'':'out')+'">'+(a&&a.type==='حضور'?'حاضر':a&&a.type==='انصراف'?'انصرف':'لم يسجل')+'</span></td></tr>'}).join('')||'<tr><td colspan="4" class="empty">لا يوجد عمال</td></tr>';$('workersTable').innerHTML=state.workers.map(w=>'<tr><td data-label="العامل">'+w.name+'</td><td data-label="رقم الهاتف">'+w.phone+'</td><td data-label="المنطقة">'+w.zone+'</td><td data-label="الوردية">'+w.shift+'</td><td data-label="الكود الرقمي"><b style="letter-spacing:3px">'+(w.workerCode||'—')+'</b></td><td data-label="الحالة"><span class="status '+(w.active===false?'late':'')+'">'+(w.active===false?'قيد الموافقة':'نشط')+'</span></td><td data-label="الإجراءات">'+(w.status==='pending'?'<button class="btn small gold" onclick="approveWorker(&quot;'+w.id+'&quot;)">موافقة</button> ':'')+'<button class="btn small red" onclick="removeWorker(&quot;'+w.id+'&quot;)">حذف</button></td></tr>').join('');$('attWorker').innerHTML=state.workers.map(w=>'<option value="'+w.id+'">'+w.name+'</option>').join('');$('attendanceTable').innerHTML=state.attendance.map(a=>'<tr><td>'+a.worker+'</td><td>'+a.type+'</td><td>'+a.time+'</td><td>'+a.coords+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">لا توجد حركات مسجلة</td></tr>';$('activity').innerHTML=(state.events||[]).slice(0,6).map(e=>'<div class="event"><i class="dot"></i><div>'+e.text+'<small>'+e.time+'</small></div></div>').join('')||'<div class="empty">لا توجد أحداث بعد</div>';$('roundList').innerHTML=state.rounds.map(r=>'<div class="workerrow"><div><b>'+r.worker+'</b><div class="muted">'+r.time+'</div></div><div><span class="status late">'+r.status+'</span> <button class="btn small" onclick="resolveRound(&quot;'+r.id+'&quot;)">تأكيد ميداني</button></div></div>').join('')||'<div class="empty">لم يتم إنشاء جولات بعد</div>';$('zoneList').innerHTML=state.zones.map(z=>'<div class="workerrow"><b>'+z+'</b><span class="muted">'+state.workers.filter(w=>w.zone===z).length+' عامل</span></div>').join('');$('moves').textContent=state.attendance.length;$('roundCount').textContent=state.rounds.length;$('zoneCount').textContent=state.zones.length;if(state.settings){$('clubName').value=state.settings.club||'';$('radius').value=state.settings.radius||150;$('lat').value=state.settings.lat||'';$('lng').value=state.settings.lng||''}applyLanguage()}
 async function removeWorker(id){if(!confirm('حذف العامل من القائمة؟'))return;try{await db.collection('employees').doc(String(id)).delete();state.workers=state.workers.filter(w=>String(w.id)!==String(id));save();toast('تم حذف سجل العامل')}catch(e){toast('تعذر الحذف: '+e.message)}}
 function resolveRound(id){let r=state.rounds.find(x=>x.id===id);if(r){r.status='تمت المراجعة ميدانياً';save();toast('تم تحديث حالة الجولة')}}
 render();applyLanguage();
