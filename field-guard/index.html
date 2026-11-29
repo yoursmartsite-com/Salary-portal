@@ -264,7 +264,7 @@ async function savePayroll(employeeId){
  if(!month||!Number.isFinite(base)||base<0||!Number.isInteger(workDays)||workDays<1||workDays>31||penalties<0||other<0||bonus<0)return toast('راجع بيانات المرتب والأيام والمبالغ');
  $('payStatus').textContent='جارٍ حساب الحضور وحفظ الكشف…';
  try{
-  const snap=await db.collection('attendance').where('employeeId','==',String(employeeId)).get();
+  let attendanceQuery=db.collection('attendance').where('employeeId','==',String(employeeId));if(currentRole==='manager')attendanceQuery=attendanceQuery.where('managerUid','==',currentUser.uid);const snap=await attendanceQuery.get();
   const days=new Set(snap.docs.map(d=>d.data()).filter(a=>a.dayKey&&String(a.dayKey).startsWith(month)&&a.type==='حضور').map(a=>a.dayKey));
   const attendanceDays=days.size,absentDays=Math.max(0,workDays-attendanceDays),daily=base/workDays,absenceDeduction=Math.round(daily*absentDays*100)/100,totalDeductions=Math.round((absenceDeduction+penalties+other)*100)/100,netSalary=Math.max(0,Math.round((base-totalDeductions+bonus)*100)/100);
   const payroll={employeeId:String(employeeId),employeeName:w.name,managerUid:currentRole==='manager'?currentUser.uid:(w.managerUid||null),month,baseSalary:base,workDays,attendanceDays,absentDays,absenceDeduction,penalties,otherDeductions:other,bonus,totalDeductions,netSalary,penaltyReason:$('payReason').value.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid};
