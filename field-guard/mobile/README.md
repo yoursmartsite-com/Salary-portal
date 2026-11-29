@@ -1,6 +1,6 @@
 # FIELD GUARD Mobile
 
-Flutter employee app source for Android and iOS. It signs in with the existing 4-digit employee code and password, watches attendance records, starts visible location tracking after check-in, and stops after checkout.
+Flutter employee app source for Android and iOS. It signs in with the existing 4-digit employee code and password, takes a fresh camera photo for check-in/check-out, validates the venue distance, starts visible location tracking after check-in, and stops after checkout.
 
 ## Required build setup
 This folder contains the app source and the platform permission settings; Flutter's generated Gradle/Xcode project files still need to be created on a machine with Flutter installed.
@@ -19,8 +19,8 @@ This folder contains the app source and the platform permission settings; Flutte
 Do not reuse the perfume app's Android/iOS Firebase files or package identifiers.
 
 ## Permissions
-- Android: precise location, background location ("Allow all the time"), and notifications. A persistent notification is displayed during active tracking.
-- iOS: location "Always" and Background Modes > Location updates. iOS may throttle background updates, and force-quitting the app can stop them.
+- Android: precise location, background location ("Allow all the time"), and notifications. A persistent notification is displayed during active tracking. Camera permission is also required for attendance photos.
+- iOS: camera permission, location "Always" and Background Modes > Location updates. iOS may throttle background updates, and force-quitting the app can stop them.
 
 ## Firestore
 - `worker_locations/{employeeUid}`: latest location and tracking state.
