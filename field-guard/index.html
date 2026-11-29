@@ -178,7 +178,7 @@ async function loadCloudState(){
  state.workers=employees.docs.map(d=>({id:d.id,...d.data()}));
  let assignedCodes=0;
  for(const worker of state.workers){
-  if(!worker.workerCode&&(currentRole!=='manager'||worker.managerUid===currentUser.uid)){
+  if(!/^[0-9]{4}$/.test(String(worker.workerCode||''))&&(currentRole!=='manager'||worker.managerUid===currentUser.uid)){
    try{if(await assignMissingWorkerCode(worker))assignedCodes++}catch(err){console.warn('Worker code assignment failed',worker.id,err)}
   }
  }
@@ -242,7 +242,7 @@ async function registerWorker(e){
 document.getElementById('signupForm').addEventListener('submit',registerWorker);
 document.getElementById('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();authBusy=true;const msg=document.getElementById('loginError');msg.textContent='جارٍ التحقق…';
- try{const code=document.getElementById('loginEmail').value.trim();if(!/^[0-9]{4}$/.test(code))throw new Error('أدخل الكود الوظيفي المكوّن من 4 أرقام');const map=await db.collection('worker_codes').doc(code).get();if(!map.exists||!map.data().email)throw new Error('الكود الوظيفي غير موجود أو لم يتم تفعيله');const c=await auth.signInWithEmailAndPassword(map.data().email,document.getElementById('loginPassword').value);await verifyAdmin(c.user)}
+ try{const identity=document.getElementById('loginEmail').value.trim();let email=identity;if(/^[0-9]{4}$/.test(identity)){const map=await db.collection('worker_codes').doc(identity).get();if(!map.exists||!map.data().email)throw new Error('الكود الوظيفي غير موجود أو لم يتم تفعيله');email=map.data().email}else if(!identity.includes('@'))throw new Error('أدخل الكود الوظيفي المكوّن من 4 أرقام');const c=await auth.signInWithEmailAndPassword(email,document.getElementById('loginPassword').value);await verifyAdmin(c.user)}
  catch(err){msg.textContent='تعذر الدخول: '+(err.code||err.message)}finally{authBusy=false}
 });
 auth.onAuthStateChanged(async user=>{
