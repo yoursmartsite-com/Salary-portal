@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:image_picker/image_picker.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -39,7 +41,7 @@ class _WorkerTrackingPageState extends State<WorkerTrackingPage> {
   User? _user;
   Map<String, dynamic>? _employee;
   String _message = 'سجّل الدخول بالكود الوظيفي وكلمة المرور';
-  bool _busy = false, _tracking = false;
+  bool _busy = false, _tracking = false, _checkedIn = false;
   DateTime? _lastUpdate;
 
   FirebaseFirestore get _db => FirebaseFirestore.instance;
@@ -77,21 +79,103 @@ class _WorkerTrackingPageState extends State<WorkerTrackingPage> {
     }
   }
 
+  String _dayKey(DateTime date) => '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
   void _watchAttendance() {
     _attendanceSub?.cancel();
     _attendanceSub = _db.collection('attendance').where('employeeId', isEqualTo: _user!.uid)
       .snapshots().listen((snapshot) {
-        final rows = snapshot.docs.map((d) => d.data()).toList()
+        final today = _dayKey(DateTime.now());
+        final rows = snapshot.docs.map((d) => d.data()).where((r) => r['dayKey'] == today).toList()
           ..sort((a, b) => _eventTime(b).compareTo(_eventTime(a)));
-        if (rows.isEmpty) { _stopTracking(); return; }
-        if (rows.first['type'] == 'حضور') {
+        final checkedIn = rows.isNotEmpty && rows.first['type'] == 'حضور';
+        if (mounted) setState(() => _checkedIn = checkedIn);
+        if (checkedIn) {
           _startTracking();
-        } else if (rows.first['type'] == 'انصراف') {
+        } else {
           _stopTracking();
         }
       }, onError: (e) {
         if (mounted) setState(() => _message = 'تعذر متابعة حالة الحضور: $e');
       });
+  }
+
+  Future<void> _submitAttendance(String type) async {
+    if (_user == null || _employee == null || _busy) return;
+    if (type == 'حضور' && _checkedIn) {
+      setState(() => _message = 'أنت مسجل حضورك بالفعل اليوم');
+      return;
+    }
+    if (type == 'انصراف' && !_checkedIn) {
+      setState(() => _message = 'سجّل الحضور أولاً قبل الانصراف');
+      return;
+    }
+    setState(() { _busy = true; _message = 'افتح الكاميرا والتقط صورة مباشرة…'; });
+    try {
+      final photo = await ImagePicker().pickImage(
+        source: ImageSource.camera, maxWidth: 1100, maxHeight: 1100, imageQuality: 55);
+      if (photo == null) throw Exception('لم يتم التقاط صورة. أعد المحاولة');
+      final bytes = await photo.readAsBytes();
+      final photoData = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+      if (photoData.length > 650000) throw Exception('حجم الصورة كبير. أعد التصوير بإضاءة جيدة');
+
+      final managerUid = (_employee!['managerUid'] ?? '').toString();
+      final settingsId = managerUid.isNotEmpty ? 'manager_$managerUid' : 'club';
+      var settings = await _db.collection('settings').doc(settingsId).get();
+      if (!settings.exists && settingsId != 'club') settings = await _db.collection('settings').doc('club').get();
+      final venue = settings.data() ?? <String, dynamic>{};
+      final venueLat = double.tryParse('${venue['lat'] ?? ''}');
+      final venueLng = double.tryParse('${venue['lng'] ?? ''}');
+      if (venueLat == null || venueLng == null || venueLat == 0 || venueLng == 0) {
+        throw Exception('المشرف لم يحدد موقع الملعب بعد');
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+        throw Exception('اسمح للتطبيق باستخدام الموقع لتسجيل الحركة');
+      }
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 20)));
+      final distance = Geolocator.distanceBetween(
+        venueLat, venueLng, position.latitude, position.longitude).round();
+      final radius = (double.tryParse('${venue['radius'] ?? ''}') ?? 150).clamp(30, 10000).toDouble();
+      final now = DateTime.now();
+      final employeeName = (_employee!['name'] ?? 'العامل').toString();
+      final id = '${_user!.uid}_${now.millisecondsSinceEpoch}';
+      await _db.collection('attendance').doc(id).set({
+        'employeeId': _user!.uid,
+        'employeeName': employeeName,
+        'worker': employeeName,
+        'type': type,
+        'timeLabel': now.toString(),
+        'dayKey': _dayKey(now),
+        'clientTime': now.toIso8601String(),
+        'latitude': position.latitude,
+        'longitude': position.longitude,
+        'distanceMeters': distance,
+        'locationStatus': distance > radius ? 'outside' : 'inside',
+        'outsideRadius': distance > radius,
+        'allowedRadiusMeters': radius,
+        'penaltyStatus': 'pending_review',
+        'managerUid': _employee!['managerUid'],
+        'photoData': photoData,
+        'photoMime': 'image/jpeg',
+        'photoCapturedAt': now.toIso8601String(),
+        'captureMethod': 'live-camera',
+      });
+      if (type == 'حضور') {
+        setState(() { _checkedIn = true; _message = 'تم تسجيل الحضور. يبدأ تتبع الموقع الآن.'; });
+        await _startTracking();
+      } else {
+        await _stopTracking();
+        if (mounted) setState(() { _checkedIn = false; _message = 'تم تسجيل الانصراف وإيقاف تتبع الموقع.'; });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _message = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   DateTime _eventTime(Map<String, dynamic> row) {
@@ -227,7 +311,18 @@ class _WorkerTrackingPageState extends State<WorkerTrackingPage> {
                 color: _tracking ? Colors.greenAccent : Colors.orangeAccent),
               title: Text(_tracking ? 'التتبع نشط' : 'التتبع متوقف'),
               subtitle: Text(_lastUpdate == null ? 'بانتظار أول تحديث موقع' : 'آخر تحديث: ${_lastUpdate!.toLocal()}'))),
-            const Text('يبدأ التتبع عند تسجيل الحضور من بوابة العامل، ويتوقف بعد تسجيل الانصراف.'),
+            Card(child: ListTile(
+              leading: Icon(_checkedIn ? Icons.work : Icons.work_off),
+              title: Text(_checkedIn ? 'أنت داخل الوردية' : 'لم تسجل الحضور اليوم'),
+              subtitle: const Text('التتبع يبدأ بعد الحضور ويتوقف بعد الانصراف'))),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: _busy || _checkedIn ? null : () => _submitAttendance('حضور'),
+              icon: const Icon(Icons.camera_alt), label: Text(_busy ? 'جارٍ التنفيذ…' : 'تصوير وتسجيل الحضور')),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _busy || !_checkedIn ? null : () => _submitAttendance('انصراف'),
+              icon: const Icon(Icons.logout), label: const Text('تصوير وتسجيل الانصراف')),
           ],
           const SizedBox(height: 18),
           Text(_message, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFE3C47C))),
