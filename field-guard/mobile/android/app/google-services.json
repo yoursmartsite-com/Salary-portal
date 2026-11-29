@@ -28,9 +28,10 @@
           "other_platform_oauth_client": [
             {
               "client_id": "410116232722-v6ggfk2cu58c9gedahfpefle9frrdjgv.apps.googleusercontent.com",
-            "client_type": 3
-          }
-        ]
+              "client_type": 3
+            }
+          ]
+        }
       }
     }
   ],
