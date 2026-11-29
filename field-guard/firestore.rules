@@ -108,7 +108,8 @@ service cloud.firestore {
     match /settings/{settingId} {
       allow read: if activeAdminRole()
         || (isManager() && settingId == 'manager_' + request.auth.uid)
-        || (isActiveEmployee() && settingId == 'club');
+        || (isActiveEmployee() && (settingId == 'club'
+          || settingId == 'manager_' + get(employeeDoc()).data.managerUid));
       allow create, update: if isOwner()
         || (isManager() && settingId == 'manager_' + request.auth.uid
           && request.resource.data.managerUid == request.auth.uid);
