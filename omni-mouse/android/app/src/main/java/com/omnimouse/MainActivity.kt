@@ -50,7 +50,7 @@ class MainActivity : Activity() {
     }
 
     private fun updateStatus() {
-        val devices = InputDevice.getDeviceIds().mapNotNull { InputDevice.getDevice(it) }
+        val devices: List<InputDevice> = InputDevice.getDeviceIds().map { deviceId -> InputDevice.getDevice(deviceId) }.filterNotNull()
         val mouse = devices.any { it.supportsSource(InputDevice.SOURCE_MOUSE) || it.supportsSource(InputDevice.SOURCE_TOUCHPAD) }
         val keyboard = devices.any { it.supportsSource(InputDevice.SOURCE_KEYBOARD) }
         status.text = "الماوس: " + (if (mouse) "متصل" else "غير مكتشف") + "   |   الكيبورد: " + (if (keyboard) "متصل" else "غير مكتشف")
