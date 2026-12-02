@@ -29,7 +29,7 @@ class FieldGuardApp extends StatelessWidget {
         foregroundColor: Colors.white,
         elevation: 2,
         centerTitle: false),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: Colors.white,
         elevation: 1,
         margin: const EdgeInsets.symmetric(vertical: 7),
