@@ -1,0 +1,61 @@
+name: FIELD GUARD Android build check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [field-guard-production]
+    paths:
+      - "field-guard/mobile/**"
+      - ".github/workflows/field-guard-android-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate missing Android platform scaffold
+        working-directory: field-guard/mobile
+        shell: bash
+        run: |
+          cp android/app/src/main/AndroidManifest.xml /tmp/field-guard-AndroidManifest.xml
+          cp android/app/google-services.json /tmp/field-guard-google-services.json
+          flutter create --platforms=android --org com.fieldguard --project-name mobile .
+          cp /tmp/field-guard-AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp /tmp/field-guard-google-services.json android/app/google-services.json
+
+      - name: Resolve dependencies
+        working-directory: field-guard/mobile
+        run: flutter pub get
+
+      - name: Analyze Dart source
+        working-directory: field-guard/mobile
+        run: flutter analyze
+
+      - name: Build test APK
+        working-directory: field-guard/mobile
+        run: flutter build apk --debug
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: field-guard-debug-apk
+          path: field-guard/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
