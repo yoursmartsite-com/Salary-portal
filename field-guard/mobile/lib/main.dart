@@ -21,9 +21,36 @@ class FieldGuardApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'FIELD GUARD',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData.dark(useMaterial3: true).copyWith(
-      colorScheme: const ColorScheme.dark(primary: Color(0xFFD7A84B), secondary: Color(0xFFD7A84B)),
-      scaffoldBackgroundColor: const Color(0xFF081018)),
+    theme: ThemeData.light(useMaterial3: true).copyWith(
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F3D5E), brightness: Brightness.light),
+      scaffoldBackgroundColor: const Color(0xFFF4F6F9),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFF0F3D5E),
+        foregroundColor: Colors.white,
+        elevation: 2,
+        centerTitle: false),
+      cardTheme: CardTheme(
+        color: Colors.white,
+        elevation: 1,
+        margin: const EdgeInsets.symmetric(vertical: 7),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: Color(0xFFE2E8F0)))),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Colors.white,
+        labelStyle: const TextStyle(color: Color(0xFF64748B)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFF0F3D5E), width: 1.5))),
+      filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+        backgroundColor: const Color(0xFF0F3D5E), foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13))),
+      textTheme: ThemeData.light().textTheme.apply(
+        bodyColor: const Color(0xFF1E293B), displayColor: const Color(0xFF0F3D5E))),
     home: const WorkerTrackingPage());
 }
 
