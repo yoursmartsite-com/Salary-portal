@@ -5,8 +5,8 @@ const cors = (origin, env) => ({
   "Vary": "Origin"
 });
 const json = (data, status, headers) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...headers } });
-function b64url(input) { const bytes=typeof input==="string"?new TextEncoder().encode(input):input;let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_"); }
-function pemToBytes(pem) { const body=pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,"");const binary=atob(body);return Uint8Array.from(binary,c=>c.charCodeAt(0)); }
+function b64url(input) { const bytes=typeof input==="string"?new TextEncoder().encode(input):input;let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"); }
+function pemToBytes(pem) { const body=pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");const binary=atob(body);return Uint8Array.from(binary,c=>c.charCodeAt(0)); }
 async function serviceAccessToken(env) {
  const now=Math.floor(Date.now()/1000),header=b64url(JSON.stringify({alg:"RS256",typ:"JWT"})),claims=b64url(JSON.stringify({iss:env.SERVICE_ACCOUNT_EMAIL,scope:"https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/datastore",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600})),unsigned=header+"."+claims;
  const key=await crypto.subtle.importKey("pkcs8",pemToBytes(env.SERVICE_ACCOUNT_PRIVATE_KEY),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
@@ -35,7 +35,7 @@ export default {
     const authHeader=request.headers.get("Authorization")||"",idToken=authHeader.startsWith("Bearer ")?authHeader.slice(7):"";
     if(!idToken)return json({error:"unauthorized"},401,headers);
     const callerUid=await idTokenUser(idToken,env),uid=String(body.uid||""),nationalId=String(body.nationalId||"");
-    if(!uid||!/^\\d{14}$/.test(nationalId))return json({error:"invalid_input",message:"بيانات العامل غير صحيحة"},400,headers);
+    if(!uid||!/^\d{14}$/.test(nationalId))return json({error:"invalid_input",message:"بيانات العامل غير صحيحة"},400,headers);
     const access=await serviceAccessToken(env),base="https://firestore.googleapis.com/v1/projects/"+env.FIREBASE_PROJECT_ID+"/databases/(default)/documents/";
     const admin=await googleRequest(base+"admins/"+encodeURIComponent(callerUid),access),af=admin.fields||{},role=af.role?.stringValue||"";
     if(af.active?.booleanValue!==true||!["owner","admin","manager"].includes(role))return json({error:"forbidden"},403,headers);
@@ -43,12 +43,12 @@ export default {
     if(role==="manager"&&ef.managerUid?.stringValue!==callerUid)return json({error:"forbidden_worker_scope"},403,headers);
     if(ef.status?.stringValue!=="active"||ef.active?.booleanValue!==true)return json({error:"worker_not_active",message:"يجب أن يكون العامل نشطًا قبل تسجيل الرقم القومي"},400,headers);
     const hash=await sha256(nationalId),doc={fields:{uid:{stringValue:uid},workerCode:{stringValue:ef.workerCode?.stringValue||""},activated:{booleanValue:false},createdAt:{timestampValue:new Date().toISOString()}}};
-    await googleRequest(base+"worker_activation/"+hash+"?updateMask.fieldPaths=uid&updateMask.fieldPaths=workerCode&updateMask.fieldPaths=activated&updateMask.fieldPaths=createdAt",access,{method:"PATCH",body:JSON.stringify(doc)});
+    await googleRequest(base+"worker_activation/"+hash+"?currentDocument.exists=false&updateMask.fieldPaths=uid&updateMask.fieldPaths=workerCode&updateMask.fieldPaths=activated&updateMask.fieldPaths=createdAt",access,{method:"PATCH",body:JSON.stringify(doc)});
     return json({success:true},200,headers);
    }
    if(action==="activateWorker") {
     const nationalId=String(body.nationalId||""),password=String(body.password||"");
-    if(!/^\\d{14}$/.test(nationalId)||password.length<6||password.length>128)return json({error:"invalid_input",message:"راجع الرقم القومي وكلمة المرور (6 أحرف على الأقل)."},400,headers);
+    if(!/^\d{14}$/.test(nationalId)||password.length<6||password.length>128)return json({error:"invalid_input",message:"راجع الرقم القومي وكلمة المرور (6 أحرف على الأقل)."},400,headers);
     const access=await serviceAccessToken(env),base="https://firestore.googleapis.com/v1/projects/"+env.FIREBASE_PROJECT_ID+"/databases/(default)/documents/";
     const hash=await sha256(nationalId),activation=await googleRequest(base+"worker_activation/"+hash,access),fields=activation.fields||{};
     if(fields.activated?.booleanValue===true)return json({error:"already_activated",message:"تم إنشاء كلمة مرور لهذا الرقم القومي من قبل. استخدم الكود الوظيفي لتسجيل الدخول."},409,headers);
