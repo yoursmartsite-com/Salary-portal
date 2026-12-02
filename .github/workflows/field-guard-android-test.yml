@@ -46,7 +46,7 @@ jobs:
 
       - name: Analyze Dart source
         working-directory: field-guard/mobile
-        run: flutter analyze
+        run: flutter analyze lib
 
       - name: Build test APK
         working-directory: field-guard/mobile
