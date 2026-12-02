@@ -389,13 +389,13 @@ async function addWorker(){
  const name=$('wName').value.trim(),nationalId=$('wNationalId').value.trim();
  if(!name||!/^\d{14}$/.test(nationalId))return toast('أدخل اسم العامل والرقم القومي الصحيح المكوّن من 14 رقمًا');
  if(!currentRole||currentRole==='employee')return toast('غير مصرح');
- let uid=null,code=null,email=null;
+ let uid=null,code=null,email=null,bootstrapPassword=null;
  try{
   for(let i=0;i<40&&!code;i++){const candidate=String(Math.floor(1000+Math.random()*9000));const exists=await db.collection('worker_codes').doc(candidate).get();if(!exists.exists)code=candidate}
   if(!code)throw new Error('تعذر إنشاء كود فريد من 4 أرقام، حاول مرة أخرى');
   email='fg'+code+'@fieldguard.local';
   if(!window.fieldGuardSecondaryAuth){const app=firebase.initializeApp(firebaseConfig,'FIELD_GUARD_ACCOUNT_CREATOR');window.fieldGuardSecondaryAuth=app.auth()}
-  const bootstrapPassword=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>(b%36).toString(36)).join('')+'A9!';
+  bootstrapPassword=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>(b%36).toString(36)).join('')+'A9!';
   const created=await window.fieldGuardSecondaryAuth.createUserWithEmailAndPassword(email,bootstrapPassword);uid=created.user.uid;await window.fieldGuardSecondaryAuth.signOut();
   const phone=$('wPhone').value.trim(),zone=$('wZone').value,shift=$('wShift').value;
   await db.collection('employees').doc(uid).set({name,email,phone,workerCode:code,nationalIdHashPending:true,zone,shift,active:true,status:'active',managerUid:currentUser.uid,teamId:currentUser.uid,createdBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
@@ -404,7 +404,7 @@ async function addWorker(){
   state.workers.push({id:uid,name,email,phone,workerCode:code,zone,shift,active:true,status:'active',managerUid:currentUser.uid});
   state.events=state.events||[];state.events.unshift({text:'تمت إضافة العامل '+name+' — الكود '+code,time:now()});closeModal();render();toast('تم إضافة العامل. كوده الوظيفي: '+code+' — ينشئ كلمة مروره بالرقم القومي');
  }catch(e){
-  if(uid){try{await db.collection('employees').doc(uid).delete()}catch(_){};if(window.fieldGuardSecondaryAuth?.currentUser){try{await window.fieldGuardSecondaryAuth.currentUser.delete()}catch(_){}}}
+  if(uid){try{await db.collection('employees').doc(uid).delete()}catch(_){};if(window.fieldGuardSecondaryAuth&&email&&bootstrapPassword){try{const a=window.fieldGuardSecondaryAuth;if(!a.currentUser)await a.signInWithEmailAndPassword(email,bootstrapPassword);if(a.currentUser)await a.currentUser.delete();await a.signOut()}catch(_){}}}
   if(code){try{await db.collection('worker_codes').doc(code).delete()}catch(_){}}
   toast('تعذر إضافة العامل: '+(e.code||e.message))
  }
