@@ -279,7 +279,7 @@ async function logout(){cloudReady=false;if(uniformChecksUnsub){uniformChecksUns
 function toggleActivation(show){$('loginForm').classList.toggle('hidden',show);$('showActivation').classList.toggle('hidden',show);$('activationForm').classList.toggle('hidden',!show);$('loginError').textContent='';$('activationError').textContent=''}
 document.getElementById('activationForm').addEventListener('submit',async e=>{
  e.preventDefault();const msg=$('activationError'),nationalId=$('activationNationalId').value.trim(),password=$('activationPassword').value,confirmPassword=$('activationConfirm').value;
- if(!/^\\d{14}$/.test(nationalId)){msg.textContent='الرقم القومي يجب أن يتكون من 14 رقمًا.';return}
+ if(!/^\d{14}$/.test(nationalId)){msg.textContent='الرقم القومي يجب أن يتكون من 14 رقمًا.';return}
  if(password.length<6){msg.textContent='كلمة المرور يجب ألا تقل عن 6 أحرف.';return}
  if(password!==confirmPassword){msg.textContent='كلمتا المرور غير متطابقتين.';return}
  const btn=$('activationForm').querySelector('button[type="submit"]');btn.disabled=true;msg.textContent='جارٍ التحقق وتفعيل الحساب…';authBusy=true;
@@ -387,7 +387,7 @@ async function approveWorker(id){
 }
 async function addWorker(){
  const name=$('wName').value.trim(),nationalId=$('wNationalId').value.trim();
- if(!name||!/^\\d{14}$/.test(nationalId))return toast('أدخل اسم العامل والرقم القومي الصحيح المكوّن من 14 رقمًا');
+ if(!name||!/^\d{14}$/.test(nationalId))return toast('أدخل اسم العامل والرقم القومي الصحيح المكوّن من 14 رقمًا');
  if(!currentRole||currentRole==='employee')return toast('غير مصرح');
  let uid=null,code=null,email=null;
  try{
