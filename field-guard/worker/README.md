@@ -14,6 +14,7 @@ This Cloudflare Worker registers each worker's National ID securely and lets the
    - `SERVICE_ACCOUNT_PRIVATE_KEY` (newly rotated PEM key; never commit it)
 5. Grant the service account only the Firestore document access and Firebase Authentication user-update permissions required.
 6. Configure the deployed Worker URL as `window.FIELD_GUARD_API_URL` before the Firebase scripts in `field-guard/index.html`, e.g. `window.FIELD_GUARD_API_URL='https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev';`.
+   - In `field-guard/mobile/lib/main.dart`, set `fieldGuardApiUrl` to the same deployed Worker URL before building the Android APK.
 7. Configure a Cloudflare rate-limiting rule on this Worker endpoint (especially `activateWorker`) to slow National-ID guessing. Do not expose service-account credentials in the site.
 
 ## Flow
