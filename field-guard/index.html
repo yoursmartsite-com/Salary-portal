@@ -73,6 +73,51 @@ body.fieldguard-native #installAppBtn{display:none!important}
 #fieldMap .leaflet-control-attribution{font-size:9px}#fieldMap .leaflet-control-zoom a{color:#17212b}@media(max-width:650px){#fieldMap{height:300px!important}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style id="sinai-inspired-light-theme">
+:root{--bg:#f4f6f9;--panel:#fff;--panel2:#f8fafc;--line:#e2e8f0;--text:#1e293b;--muted:#64748b;--gold:#d97706;--green:#15803d;--red:#b91c1c;--blue:#0f3d5e;--radius:12px}
+body{background:var(--bg)!important;color:var(--text)!important}
+.top{background:linear-gradient(135deg,#0f3d5e,#1d5b87);padding:16px 24px;border-radius:0 0 12px 12px;color:#fff}
+.brand small,.sidefoot,.heading p,.stat label,.stat small,.muted,.field label,.foot{color:#64748b}
+.mark{background:linear-gradient(145deg,#fff,#dbeafe);color:#0f3d5e;border-radius:12px}
+.pill{background:#fff3df;border-color:#f2c078;color:#9a5200}
+.langbtn{background:#fff3df;border-color:#f2c078;color:#9a5200}
+.layout{gap:16px}
+.side,.panel,.stat{background:#fff!important;border:1px solid #e2e8f0!important;border-radius:12px;box-shadow:0 1px 4px #0f172a0a}
+.side{padding:14px}
+.nav button{color:#475569}
+.nav button.active,.nav button:hover{background:#0f3d5e;color:#fff}
+.nav b{color:#d97706}
+.heading h2,.panel h3{color:#0f3d5e}
+.btn{background:#f8fafc;color:#1e293b;border:1px solid #e2e8f0;border-radius:8px}
+.btn.gold{background:#d97706;color:#fff;border:0}
+.btn.red{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.stat{background:#f8fafc!important}
+.stat strong{color:#0f3d5e}
+.green{color:#15803d!important}.goldtxt{color:#d97706!important}.redtxt{color:#b91c1c!important}
+th{background:#f1f5f9;color:#0f3d5e}
+th,td{border-bottom:1px solid #e2e8f0;color:#334155}
+.workerrow{border-color:#e2e8f0;background:#fff}
+.avatar{background:#dbeafe;color:#0f3d5e}
+.event small{color:#64748b}
+.field input,.field select{background:#fff;color:#1e293b;border-color:#cbd5e1;border-radius:8px}
+.notice{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+.mapbox{background:repeating-linear-gradient(0deg,#e6f0e8 0 35px,#d4e4d7 36px 38px),repeating-linear-gradient(90deg,transparent 0 35px,#c1d8c8 36px 38px);color:#315b43}
+.toast{background:#dcfce7;border-color:#86efac;color:#166534}
+.modalbox{background:#fff;color:#1e293b;border-color:#e2e8f0}
+.auth-screen{background:radial-gradient(ellipse at 15% 15%,#dbeafe 0,transparent 38%),#f4f6f9;color:#1e293b}
+.auth-shell{background:#fff;border:1px solid #dbe3ec;box-shadow:0 18px 55px #0f172a18}
+.auth-visual{background:linear-gradient(145deg,#0f3d5e,#1d5b87)}
+.auth-content{background:#fff;color:#1e293b}
+.auth-content h2{color:#0f3d5e}
+.auth-sub,.auth-secure,.auth-copyright{color:#64748b}
+.auth-content label{color:#334155}
+.auth-content input{background:#fff;color:#1e293b;border-color:#cbd5e1}
+.auth-content input::placeholder{color:#94a3b8}
+.auth-submit{background:linear-gradient(110deg,#d97706,#b45309);color:#fff}
+.auth-mini{color:#0f3d5e}.auth-mini small{color:#64748b}
+.auth-secure{border-color:#e2e8f0}
+@media(max-width:650px){.top{padding:14px;border-radius:0 0 10px 10px}.side{background:#fff!important}}
+</style>
 </head>
 <body><button id="installAppBtn" class="btn gold" style="position:fixed;z-index:40;bottom:18px;left:18px;border-radius:999px;padding:13px 18px;box-shadow:0 8px 28px #0008">⬇ تثبيت التطبيق</button>
 <div class="app">
