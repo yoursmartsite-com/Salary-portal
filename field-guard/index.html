@@ -398,7 +398,7 @@ async function addWorker(){
   bootstrapPassword=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>(b%36).toString(36)).join('')+'A9!';
   const created=await window.fieldGuardSecondaryAuth.createUserWithEmailAndPassword(email,bootstrapPassword);uid=created.user.uid;await window.fieldGuardSecondaryAuth.signOut();
   const phone=$('wPhone').value.trim(),zone=$('wZone').value,shift=$('wShift').value;
-  await db.collection('employees').doc(uid).set({name,email,phone,workerCode:code,nationalIdHashPending:true,zone,shift,active:true,status:'active',managerUid:currentUser.uid,teamId:currentUser.uid,createdBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await db.collection('employees').doc(uid).set({name,email,phone,workerCode:code,zone,shift,active:true,status:'active',managerUid:currentUser.uid,teamId:currentUser.uid,createdBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   await db.collection('worker_codes').doc(code).set({uid,email,createdAt:firebase.firestore.FieldValue.serverTimestamp(),assignedBy:currentUser.uid});
   await fieldGuardApi('registerWorker',{uid,nationalId});
   state.workers.push({id:uid,name,email,phone,workerCode:code,zone,shift,active:true,status:'active',managerUid:currentUser.uid});
