@@ -389,6 +389,7 @@ async function addWorker(){
  const name=$('wName').value.trim(),nationalId=$('wNationalId').value.trim();
  if(!name||!/^\d{14}$/.test(nationalId))return toast('أدخل اسم العامل والرقم القومي الصحيح المكوّن من 14 رقمًا');
  if(!currentRole||currentRole==='employee')return toast('غير مصرح');
+ if(!FIELD_GUARD_API_URL)return toast('خدمة تفعيل الرقم القومي غير مربوطة بعد. يلزم نشر خادم التفعيل أولاً.');
  let uid=null,code=null,email=null,bootstrapPassword=null;
  try{
   for(let i=0;i<40&&!code;i++){const candidate=String(Math.floor(1000+Math.random()*9000));const exists=await db.collection('worker_codes').doc(candidate).get();if(!exists.exists)code=candidate}
