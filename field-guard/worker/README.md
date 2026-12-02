@@ -1,33 +1,32 @@
-# FIELD GUARD — Secure worker password reset API
+# FIELD GUARD — secure worker activation API
 
-This Worker changes a worker's Firebase Authentication password using the Firebase Admin service account. The service-account private key is **never** placed in the website, this repository, or browser JavaScript.
+This Cloudflare Worker registers each worker's National ID securely and lets the worker set a password once. National IDs are never stored in plaintext; only SHA-256 hashes are used as Firestore document IDs.
 
-## Cloudflare Worker setup
-
-1. Rotate/revoke any service-account key that was previously pasted into a chat or uploaded. Do not reuse that key.
-2. In Cloudflare Dashboard, create a Worker named `field-guard-password-admin`.
-3. Paste the contents of `field-guard/worker/index.js` into the Worker editor and deploy it.
-4. Add these Worker environment variables:
+## Deploy
+1. Create a Cloudflare Worker named `field-guard-password-admin`.
+2. Paste `index.js` into its editor and deploy.
+3. Set variables:
    - `FIREBASE_PROJECT_ID` = `field-guard-4cbb8`
-   - `FIREBASE_API_KEY` = the Firebase web API key from the existing app configuration (not a service-account key)
+   - `FIREBASE_API_KEY` = the Firebase Web API key
    - `ALLOWED_ORIGIN` = `https://yoursmartsite-com.github.io`
-5. Add these as **Secrets**, not plain variables:
-   - `SERVICE_ACCOUNT_EMAIL` = service-account email
-   - `SERVICE_ACCOUNT_PRIVATE_KEY` = a newly created, rotated private key in PEM format
-6. Give that service account the minimum Google Cloud IAM permissions needed to read the Firestore admin/employee documents and update Firebase Authentication users. Do not grant project Owner.
-7. Copy the deployed Worker URL. The dashboard frontend must be configured with that exact URL before the password-reset control can be enabled.
+4. Set secrets:
+   - `SERVICE_ACCOUNT_EMAIL`
+   - `SERVICE_ACCOUNT_PRIVATE_KEY` (newly rotated PEM key; never commit it)
+5. Grant the service account only the Firestore document access and Firebase Authentication user-update permissions required.
+6. Configure the deployed Worker URL as `window.FIELD_GUARD_API_URL` before the Firebase scripts in `field-guard/index.html`, e.g. `window.FIELD_GUARD_API_URL='https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev';`.
+7. Configure a Cloudflare rate-limiting rule on this Worker endpoint (especially `activateWorker`) to slow National-ID guessing. Do not expose service-account credentials in the site.
 
-## API contract
+## Flow
+- Supervisor creates an employee with name, National ID, and generated 4-digit worker code.
+- The authenticated supervisor calls `registerWorker`; the Worker checks the supervisor role and scope, then stores only a SHA-256 National-ID hash mapped to the employee UID.
+- Worker enters the National ID and chooses/confirms a password. `activateWorker` checks the one-time activation record, updates the existing Firebase Auth account password, and marks the record activated.
+- Later logins continue to use worker code + password.
 
-- Method: `POST`
-- Header: `Authorization: Bearer <Firebase ID token>`
-- JSON body: `{"uid":"<worker Firebase UID>","newPassword":"<new password>" }`
-- The caller must have an active `admins/{uid}` Firestore document and role `owner`, `admin`, or `manager`.
-- A manager may reset passwords only for employees whose `managerUid` matches the manager's UID.
-- Password length: 6–128 characters.
-
-The Worker validates the caller's Firebase ID token with Identity Toolkit, checks the caller's role and worker scope in Firestore, then updates the target user's password through the authenticated Identity Toolkit Admin endpoint.
-
-## Important
-
-The API is not live until deployed in Cloudflare and supplied with the required secrets. Never paste a service-account key into GitHub, the website, or a ChatGPT message. A key exposed previously must be revoked before creating a replacement.
+## Firestore
+Create no client-readable activation data. Add this rule before the final deny rule:
+```
+match /worker_activation/{activationId} {
+  allow read, write: if false;
+}
+```
+The Admin SDK REST API used by this Worker bypasses Firestore client rules.
