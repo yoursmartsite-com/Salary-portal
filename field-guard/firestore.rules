@@ -169,6 +169,9 @@ service cloud.firestore {
           && request.resource.data.employeeId == resource.data.employeeId);
       allow delete: if activeAdminRole() || managerOwns(resource.data);
     }
+    // National-ID activation records are server-only; never expose hashes or UID mappings to clients.
+    match /worker_activation/{activationId} { allow read, write: if false; }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
