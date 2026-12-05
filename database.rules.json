@@ -433,55 +433,24 @@
       ".write": "auth != null && auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1'"
     },
     "hesabna": {
-      "publicCatalog": {
-        ".read": true,
-        ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1')"
-      },
-      "shared": {
-        "main": {
-          ".read": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1')",
-          ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1')"
-        }
-      },
-      "memberView": {
-        "main": {
-          ".read": true,
-          ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1')"
-        }
-      },
-      "claims": {
-        ".read": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1')",
+      "users": {
         "$uid": {
-          ".read": "auth != null && (auth.uid === $uid || (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1'))",
-          ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1')"
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid"
         }
       },
-      "memberPrivate": {
-        "$uid": {
-          ".read": "auth != null && (auth.uid === $uid || (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1'))",
-          ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1')"
+      "groups": {
+        ".read": "auth != null",
+        "$groupId": {
+          ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || data.child('ownerUid').val() === auth.uid)"
         }
       },
-      "invites": {
-        "$code": {
-          ".read": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1')",
-          ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1')"
-        }
-      },
-      "paymentRequests": {
-        "$uid": {
-          ".read": "auth != null && (auth.uid === $uid || (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1'))",
-          ".write": "auth != null && ((auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1') || (auth.uid === $uid && !data.exists() && newData.child('status').val() === 'pending'))",
-          "$requestId": {
-            ".write": "auth != null && ((auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1') || (auth.uid === $uid && !data.exists() && newData.child('status').val() === 'pending'))"
+      "groupMembers": {
+        "$groupId": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && (auth.uid === $uid || root.child('hesabna').child('groups').child($groupId).child('ownerUid').val() === auth.uid)"
           }
-        }
-      },
-      "joinRequests": {
-        ".read": "auth != null && auth.token.email === 'fibrahem865@gmail.com'",
-        "$uid": {
-          ".read": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === $uid)",
-          ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || (auth.uid === $uid && (!data.exists() || data.child('status').val() !== 'pending') && newData.child('status').val() === 'pending'))"
         }
       }
     }
