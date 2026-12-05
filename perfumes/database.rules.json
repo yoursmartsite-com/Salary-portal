@@ -52,4 +52,4 @@
       ".write": "auth != null && auth.token.email === 'fibrahem865@gmail.com'"
     }
   }
-}\n
+}
