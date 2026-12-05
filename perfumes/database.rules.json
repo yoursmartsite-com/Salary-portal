@@ -46,6 +46,10 @@
           ".write": "auth != null && (auth.uid === 'Isjbto8GuLdkyh0W5VDJSfYSZF43' || auth.token.email === 'fibrahem865@gmail.com' || auth.token.zeinRahafStoreAdmin === true)"
         }
       }
+    },
+    "hesabna": {
+      ".read": "auth != null && auth.token.email === 'fibrahem865@gmail.com'",
+      ".write": "auth != null && auth.token.email === 'fibrahem865@gmail.com'"
     }
   }
-}
+}\n
