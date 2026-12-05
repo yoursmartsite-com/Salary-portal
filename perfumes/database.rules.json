@@ -57,15 +57,15 @@
       "invites": {
         "$code": {
           ".read": "auth != null",
-          ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || (data.exists() && !data.child('claimedBy').exists() && newData.child('claimedBy').val() === auth.uid && newData.child('memberId').val() === data.child('memberId').val() && newData.child('code').val() === data.child('code').val()))",
-          ".validate": "newData.hasChildren(['code','memberId','createdAt']) && newData.child('code').val() === $code && newData.child('memberId').isString()"
+          ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || (data.exists() && !data.child('claimedBy').exists() && newData.child('claimedBy').val() === auth.uid && newData.child('memberId').val() === data.child('memberId').val() && newData.child('code').val() === data.child('code').val() && newData.child('associationId').val() === data.child('associationId').val()))",
+          ".validate": "newData.hasChildren(['code','memberId','associationId','createdAt']) && newData.child('code').val() === $code && newData.child('memberId').isString() && newData.child('associationId').isString()"
         }
       },
       "claims": {
         "$uid": {
           ".read": "auth != null && (auth.uid === $uid || auth.token.email === 'fibrahem865@gmail.com')",
-          ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || (auth.uid === $uid && !data.exists() && root.child('hesabna/invites').child(newData.child('inviteCode').val()).exists() && !root.child('hesabna/invites').child(newData.child('inviteCode').val()).child('claimedBy').exists() && root.child('hesabna/invites').child(newData.child('inviteCode').val()).child('memberId').val() === newData.child('memberId').val()))",
-          ".validate": "newData.hasChildren(['memberId','inviteCode','name','email','createdAt']) && newData.child('memberId').isString() && newData.child('inviteCode').isString() && newData.child('name').isString() && newData.child('email').val() === auth.token.email"
+          ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || (auth.uid === $uid && !data.exists() && root.child('hesabna/invites').child(newData.child('inviteCode').val()).exists() && !root.child('hesabna/invites').child(newData.child('inviteCode').val()).child('claimedBy').exists() && root.child('hesabna/invites').child(newData.child('inviteCode').val()).child('memberId').val() === newData.child('memberId').val() && root.child('hesabna/invites').child(newData.child('inviteCode').val()).child('associationId').val() === newData.child('associationId').val() && root.child('hesabna/memberView/main').child('associationId').val() === newData.child('associationId').val()))",
+          ".validate": "newData.hasChildren(['memberId','inviteCode','associationId','name','email','createdAt']) && newData.child('memberId').isString() && newData.child('inviteCode').isString() && newData.child('associationId').isString() && newData.child('name').isString() && newData.child('email').val() === auth.token.email"
         }
       },
       "paymentRequests": {
@@ -73,14 +73,14 @@
         "$uid": {
           ".read": "auth != null && (auth.uid === $uid || auth.token.email === 'fibrahem865@gmail.com')",
           "$requestId": {
-            ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || (auth.uid === $uid && !data.exists() && root.child('hesabna/claims').child(auth.uid).exists() && newData.child('memberId').val() === root.child('hesabna/claims').child(auth.uid).child('memberId').val()))",
+            ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || (auth.uid === $uid && !data.exists() && root.child('hesabna/claims').child(auth.uid).exists() && root.child('hesabna/claims').child(auth.uid).child('associationId').val() === root.child('hesabna/memberView/main').child('associationId').val() && newData.child('memberId').val() === root.child('hesabna/claims').child(auth.uid).child('memberId').val()))",
             ".validate": "newData.hasChildren(['memberId','monthIndex','method','reference','amount','status','createdAt']) && newData.child('memberId').isString() && newData.child('monthIndex').isNumber() && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('reference').isString() && newData.child('reference').val().length > 0 && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved' || newData.child('status').val() === 'rejected')"
           }
         }
       },
       "memberView": {
         "main": {
-          ".read": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || root.child('hesabna/claims').child(auth.uid).exists())",
+          ".read": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || root.child('hesabna/claims').child(auth.uid).child('associationId').val() === data.child('associationId').val())",
           ".write": "auth != null && auth.token.email === 'fibrahem865@gmail.com'"
         }
       }
