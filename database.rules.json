@@ -431,6 +431,12 @@
     "siteContent": {
       ".read": true,
       ".write": "auth != null && auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1'"
+    },
+    "hesabna": {
+      "publicCatalog": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'fibrahem865@gmail.com'"
+      }
     }
   }
 }
