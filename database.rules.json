@@ -449,7 +449,7 @@
         "$groupId": {
           ".read": "auth != null",
           "$uid": {
-            ".write": "auth != null && (auth.uid === $uid || root.child('hesabna').child('groups').child($groupId).child('ownerUid').val() === auth.uid)"
+            ".write": "auth != null && (root.child('hesabna').child('groups').child($groupId).child('ownerUid').val() === auth.uid || (auth.uid === $uid && newData.child('status').val() === 'pending'))"
           }
         }
       }
