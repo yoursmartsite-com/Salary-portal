@@ -50,7 +50,7 @@
     "hesabna": {
       "shared": {
         "main": {
-          ".read": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || root.child('hesabna/claims').child(auth.uid).exists())",
+          ".read": "auth != null && auth.token.email === 'fibrahem865@gmail.com'",
           ".write": "auth != null && auth.token.email === 'fibrahem865@gmail.com'"
         }
       },
@@ -76,6 +76,12 @@
             ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || (auth.uid === $uid && !data.exists() && root.child('hesabna/claims').child(auth.uid).exists() && newData.child('memberId').val() === root.child('hesabna/claims').child(auth.uid).child('memberId').val()))",
             ".validate": "newData.hasChildren(['memberId','monthIndex','method','reference','amount','status','createdAt']) && newData.child('memberId').isString() && newData.child('monthIndex').isNumber() && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('reference').isString() && newData.child('reference').val().length > 0 && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved' || newData.child('status').val() === 'rejected')"
           }
+        }
+      },
+      "memberView": {
+        "main": {
+          ".read": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || root.child('hesabna/claims').child(auth.uid).exists())",
+          ".write": "auth != null && auth.token.email === 'fibrahem865@gmail.com'"
         }
       }
     }
