@@ -22,6 +22,35 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate app scripts and Firebase rules JSON
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.items=[]; self.current=None
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      attrs=dict(attrs)
+                      if not attrs.get("src"):
+                          self.current=[attrs.get("type",""), ""]
+              def handle_data(self, data):
+                  if self.current is not None: self.current[1]+=data
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.current is not None:
+                      self.items.append(self.current); self.current=None
+          parser=Scripts()
+          parser.feed(Path("hesabna/index.html").read_text(encoding="utf-8"))
+          for i,(kind,code) in enumerate(parser.items):
+              suffix=".mjs" if kind=="module" else ".js"
+              Path(f"/tmp/hesabna-{i}{suffix}").write_text(code,encoding="utf-8")
+          print(f"Extracted {len(parser.items)} inline scripts")
+          PY
+          for file in /tmp/hesabna-*.js /tmp/hesabna-*.mjs; do
+            [ -f "$file" ] && node --check "$file"
+          done
+          python -m json.tool perfumes/database.rules.json > /dev/null
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
