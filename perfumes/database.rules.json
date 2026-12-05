@@ -66,7 +66,8 @@
           ".read": "auth != null && (auth.uid === $uid || auth.token.email === 'fibrahem865@gmail.com')",
           ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || (auth.uid === $uid && !data.exists() && root.child('hesabna/invites').child(newData.child('inviteCode').val()).exists() && !root.child('hesabna/invites').child(newData.child('inviteCode').val()).child('claimedBy').exists() && root.child('hesabna/invites').child(newData.child('inviteCode').val()).child('memberId').val() === newData.child('memberId').val() && root.child('hesabna/invites').child(newData.child('inviteCode').val()).child('associationId').val() === newData.child('associationId').val() && root.child('hesabna/memberView/main').child('associationId').val() === newData.child('associationId').val()))",
           ".validate": "newData.hasChildren(['memberId','inviteCode','associationId','name','email','createdAt']) && newData.child('memberId').isString() && newData.child('inviteCode').isString() && newData.child('associationId').isString() && newData.child('name').isString() && newData.child('email').val() === auth.token.email"
-        }
+        },
+        ".read": "auth != null && auth.token.email === 'fibrahem865@gmail.com'"
       },
       "paymentRequests": {
         ".read": "auth != null && auth.token.email === 'fibrahem865@gmail.com'",
@@ -81,6 +82,13 @@
       "memberView": {
         "main": {
           ".read": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || root.child('hesabna/claims').child(auth.uid).child('associationId').val() === data.child('associationId').val())",
+          ".write": "auth != null && auth.token.email === 'fibrahem865@gmail.com'"
+        }
+      },
+      "memberPrivate": {
+        ".read": "auth != null && auth.token.email === 'fibrahem865@gmail.com'",
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || auth.token.email === 'fibrahem865@gmail.com')",
           ".write": "auth != null && auth.token.email === 'fibrahem865@gmail.com'"
         }
       }
