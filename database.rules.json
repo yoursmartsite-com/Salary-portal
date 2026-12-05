@@ -476,6 +476,13 @@
             ".write": "auth != null && ((auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1') || (auth.uid === $uid && !data.exists() && newData.child('status').val() === 'pending'))"
           }
         }
+      },
+      "joinRequests": {
+        ".read": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === $uid)",
+        "$uid": {
+          ".read": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === $uid)",
+          ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || (auth.uid === $uid && (!data.exists() || data.child('status').val() !== 'pending') && newData.child('status').val() === 'pending'))"
+        }
       }
     }
   }
