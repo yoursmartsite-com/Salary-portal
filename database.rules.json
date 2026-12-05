@@ -445,7 +445,7 @@
       },
       "memberView": {
         "main": {
-          ".read": "auth != null",
+          ".read": true,
           ".write": "auth != null && (auth.token.email === 'fibrahem865@gmail.com' || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1')"
         }
       },
