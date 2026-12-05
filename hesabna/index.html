@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>جمعيتي | إدارة الجمعيات المالية الرقمية</title>
+  <meta name="theme-color" content="#065f46" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="جمعيتي" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/app-icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/app-icon.svg" />
+
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -88,6 +97,12 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <button id="install-app-btn" onclick="window.installHesabnaApp()" class="hidden px-3 h-9 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-extrabold items-center gap-1.5 border border-emerald-100" title="تثبيت التطبيق">
+          <i data-lucide="download" class="w-4 h-4"></i><span>تثبيت</span>
+        </button>
+        <button id="app-update-btn" onclick="window.applyHesabnaUpdate()" class="hidden px-3 h-9 rounded-xl bg-amber-500 text-white text-[11px] font-extrabold items-center gap-1.5" title="تحديث التطبيق">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i><span>تحديث</span>
+        </button>
         <button onclick="openCalculatorModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition" title="حاسبة الجمعية">
           <i data-lucide="calculator" class="w-4 h-4"></i>
         </button>
@@ -1217,6 +1232,73 @@
           `).join('')}
         </div>
       `);
+    }
+
+
+    // ==========================================
+    // 5. INSTALLABLE APP + SAFE UPDATE HANDLING
+    // ==========================================
+    let deferredInstallPrompt = null;
+    let pendingAppWorker = null;
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      const installButton = document.getElementById('install-app-btn');
+      if (installButton) installButton.classList.remove('hidden');
+      if (installButton) installButton.classList.add('flex');
+    });
+    window.installHesabnaApp = async function () {
+      if (!deferredInstallPrompt) {
+        showToast('لو خيار التثبيت مش ظاهر، افتح قائمة المتصفح واختر إضافة إلى الشاشة الرئيسية.', 'info');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const installButton = document.getElementById('install-app-btn');
+      if (installButton) installButton.classList.add('hidden');
+    };
+    window.addEventListener('appinstalled', () => {
+      const installButton = document.getElementById('install-app-btn');
+      if (installButton) installButton.classList.add('hidden');
+      showToast('تم تثبيت جمعيتي على جهازك بنجاح ✓', 'success');
+    });
+    window.applyHesabnaUpdate = function () {
+      if (pendingAppWorker) pendingAppWorker.postMessage({ type: 'SKIP_WAITING' });
+    };
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (window.__hesabnaReloadingForUpdate) return;
+        window.__hesabnaReloadingForUpdate = true;
+        location.reload();
+      });
+      window.addEventListener('load', async () => {
+        try {
+          const registration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+          const showUpdate = (worker) => {
+            pendingAppWorker = worker;
+            const updateButton = document.getElementById('app-update-btn');
+            if (updateButton) {
+              updateButton.classList.remove('hidden');
+              updateButton.classList.add('flex');
+            }
+            showToast('في تحديث جديد للتطبيق. اضغط «تحديث» لتثبيته.', 'info');
+          };
+          if (registration.waiting && navigator.serviceWorker.controller) showUpdate(registration.waiting);
+          registration.addEventListener('updatefound', () => {
+            const worker = registration.installing;
+            if (!worker) return;
+            worker.addEventListener('statechange', () => {
+              if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdate(worker);
+            });
+          });
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') registration.update().catch(() => {});
+          });
+        } catch (error) {
+          console.warn('تعذر تشغيل وضع التطبيق:', error);
+        }
+      });
     }
 
     // Initial Render
