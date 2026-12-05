@@ -8,13 +8,13 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Cairo,sans-serif;-webkit-tap-highlight-color:transparent;background:#f1f5f9}.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}.animate-fade{animation:fade .22s ease-out}@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}button:disabled{opacity:.35;cursor:not-allowed}
-</style>
+body.auth-locked>header,body.auth-locked>main,body.auth-locked>nav,body.auth-locked>.modal{display:none!important}body.auth-locked #authGate{display:flex!important}#authGate{display:none}\n</style>
 </head>
-<body class="min-h-screen text-slate-800">
-<header class="sticky top-0 z-30 text-white shadow bg-gradient-to-l from-emerald-900 via-emerald-800 to-teal-700">
+<body class="min-h-screen text-slate-800 auth-locked">
+<div id="authGate" class="fixed inset-0 z-[100] bg-slate-950 p-5 items-center justify-center"><form onsubmit="gameyaLogin(event)" class="w-full max-w-sm bg-white rounded-3xl p-6 space-y-4 shadow-2xl"><div class="text-center"><div class="mx-auto w-14 h-14 rounded-2xl bg-emerald-800 text-white grid place-items-center text-3xl font-extrabold">ج</div><h2 class="font-extrabold text-xl mt-3">جمعية العائلة</h2><p class="text-xs text-slate-500 mt-1">سجّل دخول المالك لمزامنة بيانات الجمعية</p></div><label class="block text-xs font-bold">البريد الإلكتروني<input id="loginEmail" type="email" required autocomplete="username" value="fibrahem865@gmail.com" class="w-full border rounded-xl p-3 mt-1 text-left" dir="ltr"></label><label class="block text-xs font-bold">كلمة المرور<input id="loginPassword" type="password" required autocomplete="current-password" class="w-full border rounded-xl p-3 mt-1 text-left" dir="ltr"></label><p id="loginError" class="text-xs text-rose-600 min-h-5"></p><button id="loginButton" class="w-full bg-emerald-700 text-white rounded-xl p-3 font-extrabold">دخول ومزامنة البيانات</button><p class="text-[10px] text-slate-400 text-center">تُحفظ البيانات في مساحة مستقلة عن متجر العطور.</p></form></div>\n<header class="sticky top-0 z-30 text-white shadow bg-gradient-to-l from-emerald-900 via-emerald-800 to-teal-700">
  <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
   <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-white/15 grid place-items-center text-amber-300 text-2xl">ج</div><div><h1 id="headerTitle" class="font-extrabold leading-tight">جمعية العائلة</h1><p id="headerSubtitle" class="text-[11px] text-emerald-100"></p></div></div>
-  <div class="flex items-center gap-2"><button onclick="exportBackup()" class="rounded-xl bg-white/15 border border-white/25 px-2.5 py-2 text-[11px] font-bold">نسخة احتياطية</button><button onclick="document.getElementById('backupFile').click()" class="rounded-xl bg-white/15 border border-white/25 px-2.5 py-2 text-[11px] font-bold">استعادة</button><button onclick="openNewGameyaModal()" class="rounded-xl bg-white text-emerald-900 px-3 py-2 text-xs font-extrabold">＋ جمعية جديدة</button></div>
+  <div class="flex items-center gap-2"><button onclick="exportBackup()" class="rounded-xl bg-white/15 border border-white/25 px-2.5 py-2 text-[11px] font-bold">نسخة احتياطية</button><button onclick="document.getElementById('backupFile').click()" class="rounded-xl bg-white/15 border border-white/25 px-2.5 py-2 text-[11px] font-bold">استعادة</button><button onclick="gameyaLogout()" class="rounded-xl bg-white/15 border border-white/25 px-2.5 py-2 text-[11px] font-bold">خروج</button><button onclick="openNewGameyaModal()" class="rounded-xl bg-white text-emerald-900 px-3 py-2 text-xs font-extrabold">＋ جمعية جديدة</button></div>
  </div>
 </header>
 <main class="max-w-4xl mx-auto px-4 pt-4 pb-24 space-y-4">
@@ -49,8 +49,8 @@
 <script>
 const months=Array.from({length:24},(_,i)=>{const d=new Date(2026,11+i,1);return d.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});});
 const seed={title:'جمعية العائلة',installmentAmount:2000,selectedMonthIndex:0,paymentFilter:'all',collectionWallet:{provider:'فودافون كاش',number:'',instapay:''},members:Array.from({length:6},(_,i)=>({id:'m'+(i+1),name:'عضو '+(i+1),phone:'',walletBalance:0})),payments:{},payoutDelivered:{},payoutRecipients:{},ledger:[]};
-let state;try{const saved=JSON.parse(localStorage.getItem('gameya_app_v2'));state=saved&&Array.isArray(saved.members)?{...seed,...saved}:structuredClone(seed)}catch(e){state=structuredClone(seed)}
-function persist(){try{localStorage.setItem('gameya_app_v2',JSON.stringify(state))}catch(e){toast('تعذر حفظ البيانات على هذا الجهاز؛ صدّر نسخة احتياطية فوراً')}}
+let state;try{const saved=JSON.parse(localStorage.getItem('gameya_app_v2'));state=saved&&Array.isArray(saved.members)?{...seed,...saved}:structuredClone(seed);const demoNames=['أحمد محمود','سارة علي','إبراهيم فتحي','منى حسن','طارق سعيد','نورا كمال'];if(state.ledger?.length===0&&state.members?.some(m=>demoNames.includes(m.name)))state=structuredClone(seed)}catch(e){state=structuredClone(seed)}
+function persist(){try{localStorage.setItem('gameya_app_v2',JSON.stringify(state))}catch(e){toast('تعذر حفظ البيانات على هذا الجهاز؛ صدّر نسخة احتياطية فوراً')}if(window.gameyaCloudSave)window.gameyaCloudSave(state)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(n){return Number(n||0).toLocaleString('en-US')+' ج.م'}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.remove('opacity-0');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.classList.add('opacity-0'),2400)}
@@ -97,6 +97,32 @@ function openEditMember(id){const m=state.members.find(x=>x.id===id);if(!m)retur
 function exportBackup(){const payload={app:'gameya_app_v2',version:2,exportedAt:new Date().toISOString(),state};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='gameya-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast('تم تجهيز النسخة الاحتياطية')}
 function importBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);const s=data.state||data;if(!s||!Array.isArray(s.members)||typeof s.installmentAmount!=='number'||!s.payments||!s.collectionWallet)throw new Error('invalid');if(!confirm('استعادة النسخة ستستبدل البيانات الحالية على هذا الجهاز. هل تريد المتابعة؟'))return;state={...structuredClone(seed),...s};state.members=state.members.map(m=>({...m,walletBalance:Number(m.walletBalance)||0}));state.payoutRecipients??={};state.payoutDelivered??={};state.ledger??=[];persist();renderAll();toast('تمت استعادة النسخة الاحتياطية')}catch(err){toast('ملف النسخة غير صالح')}finally{e.target.value=''}};reader.readAsText(file)}
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));
+window.gameyaGetState=()=>state;
+window.gameyaApplyCloudState=(remote)=>{if(!remote||!Array.isArray(remote.members)||typeof remote.installmentAmount!=='number')return;state={...structuredClone(seed),...remote};state.members=state.members.map(m=>({...m,walletBalance:Number(m.walletBalance)||0}));state.payoutRecipients??={};state.payoutDelivered??={};state.ledger??=[];try{localStorage.setItem('gameya_app_v2',JSON.stringify(state))}catch(e){}renderAll();filterPayments(state.paymentFilter||'all')};
 renderAll();filterPayments('all');
 </script>
-</body></html>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import {getDatabase,ref,onValue,set} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+const firebaseConfig={apiKey:"AIzaSyDDHhjq64f-fau6nkFJYiogiuYlRQFPDss",authDomain:"perfumes-12f57.firebaseapp.com",databaseURL:"https://perfumes-12f57-default-rtdb.europe-west1.firebasedatabase.app",projectId:"perfumes-12f57",storageBucket:"perfumes-12f57.firebasestorage.app",messagingSenderId:"204218273808",appId:"1:204218273808:web:1473df15998131a905fa95",measurementId:"G-SFETJ1WBXF"};
+const app=initializeApp(firebaseConfig,"gameya-app");
+const auth=getAuth(app),db=getDatabase(app),ownerEmail="fibrahem865@gmail.com";
+let stopSync=null,ready=false;
+const gateError=t=>{const e=document.getElementById("loginError");if(e)e.textContent=t};
+window.gameyaLogin=async e=>{e.preventDefault();const email=document.getElementById("loginEmail").value.trim().toLowerCase(),password=document.getElementById("loginPassword").value,btn=document.getElementById("loginButton");btn.disabled=true;gateError("");try{if(email!==ownerEmail)throw new Error("هذا التطبيق مخصص لحساب المالك فقط.");await signInWithEmailAndPassword(auth,email,password)}catch(err){gateError(err.code==="auth/invalid-credential"||err.code==="auth/wrong-password"?"البريد الإلكتروني أو كلمة المرور غير صحيحة.":err.code==="auth/operation-not-allowed"?"فعّل تسجيل البريد وكلمة المرور في Firebase Authentication.":err.message||"تعذر تسجيل الدخول.")}finally{btn.disabled=false}};
+window.gameyaLogout=()=>signOut(auth);
+onAuthStateChanged(auth,user=>{
+ document.body.classList.toggle("auth-locked",!user);
+ if(stopSync){stopSync();stopSync=null}ready=false;window.gameyaCloudSave=null;
+ if(!user)return;
+ if((user.email||"").toLowerCase()!==ownerEmail){gateError("الحساب غير مصرح له.");signOut(auth);return}
+ const gameyaRef=ref(db,"hesabna/shared/main");
+ stopSync=onValue(gameyaRef,snap=>{
+  if(snap.exists()){window.gameyaApplyCloudState(snap.val())}
+  else if(!ready){const current=window.gameyaGetState();set(gameyaRef,current).catch(err=>gateError("تعذر حفظ البيانات: "+err.message))}
+  ready=true;
+  window.gameyaCloudSave=data=>{if(ready)set(gameyaRef,data).catch(err=>{const e=document.getElementById("loginError");if(e)e.textContent="مشكلة مزامنة: "+err.message})};
+ },err=>{gateError("تعذر الاتصال بقاعدة البيانات. راجع صلاحيات Firebase: "+err.message);});
+});
+</script></body></html>
