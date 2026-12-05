@@ -1,0 +1,25 @@
+{
+  "name": "جمعيتي | إدارة الجمعيات المالية",
+  "short_name": "جمعيتي",
+  "description": "إدارة الجمعيات المالية ومتابعة الأقساط والأدوار",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#065f46",
+  "icons": [
+    {
+      "src": "./icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
