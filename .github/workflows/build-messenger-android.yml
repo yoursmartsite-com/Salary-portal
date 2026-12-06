@@ -1,0 +1,50 @@
+name: Build Messenger Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'messenger-android/**'
+      - '.github/workflows/build-messenger-android.yml'
+      - 'messenger/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Android platform and Gradle
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          curl -L --retry 3 -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+
+      - name: Build installable APK
+        run: /tmp/gradle-8.9/bin/gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Rename APK
+        run: cp messenger-android/app/build/outputs/apk/debug/app-debug.apk Messenger.apk
+
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: messenger-android-${{ github.run_number }}
+          name: Messenger Android ${{ github.run_number }}
+          make_latest: true
+          files: Messenger.apk
