@@ -1,4 +1,4 @@
-const CACHE="messenger-shell-v4";
+const CACHE="messenger-shell-v5";
 const FILES=["./","./index.html","./manifest.webmanifest","./version.json"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES);await self.skipWaiting()})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith("messenger-shell-")&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})()));
