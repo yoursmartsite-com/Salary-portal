@@ -26,6 +26,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate Messenger source and configuration
+        run: |
+          sed -n '/<script type="module">/,/<\\/script>/p' messenger/index.html | sed '1d;$d' > /tmp/messenger.mjs
+          node --check /tmp/messenger.mjs
+          python3 -m json.tool messenger/version.json > /dev/null
+          python3 -m json.tool perfumes/database.rules.json > /dev/null
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload Messenger site
