@@ -31,7 +31,7 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         setContentView(webView);
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
-        else webView.loadUrl("https://yoursmartsite-com.github.io/Salary-portal/messenger/");
+        else webView.loadUrl("https://yoursmartsite-com.github.io/Salary-portal/");
     }
 
     @Override
