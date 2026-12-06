@@ -15,7 +15,7 @@
 ## إعدادات Firebase المطلوبة قبل دعوة المستخدمين
 1. في Firebase Authentication فعّل Email/Password.
 2. أضف `yoursmartsite-com.github.io` إلى Authentication → Settings → Authorized domains.
-3. تأكد أن Realtime Database في مشروع `perfumes-12f57` يحتوي قواعد `messenger` الموجودة في `perfumes/database.rules.json`. لا تستبدل قواعد المشروع بالكامل لأن المتجر يستخدم نفس قاعدة البيانات.
+3. قواعد `messenger` في `perfumes/database.rules.json` تتضمن فهرس البريد والملفات العامة للأعضاء وصلاحيات المحادثات. نشرها يتم عبر GitHub Actions؛ يلزم وجود السر `FIREBASE_SERVICE_ACCOUNT` في إعدادات المستودع. لا تستبدل قواعد المشروع بالكامل لأن المتجر يستخدم نفس قاعدة البيانات.
 4. اختبر بحسابين مختلفين: أنشئ حسابين، ابحث عن البريد الدقيق للحساب الثاني، ابدأ محادثة، ثم أرسل نصًا وصورة من الهاتف.
 
 ## حدود النسخة
