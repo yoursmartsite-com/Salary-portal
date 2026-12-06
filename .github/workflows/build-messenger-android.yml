@@ -36,7 +36,7 @@ jobs:
           unzip -q /tmp/gradle.zip -d /tmp
 
       - name: Build installable APK
-        run: /tmp/gradle-8.9/bin/gradle --no-daemon --stacktrace assembleDebug
+        run: /tmp/gradle-8.9/bin/gradle --no-daemon --stacktrace -p messenger-android assembleDebug
 
       - name: Rename APK
         run: cp messenger-android/app/build/outputs/apk/debug/app-debug.apk Messenger.apk
