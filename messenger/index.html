@@ -2,10 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#3390ec" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>تيليجرام | Telegram</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +22,7 @@
       --bg-active-chat: #3390ec;
       --bg-msg-out: #eeffde;
       --bg-msg-in: #ffffff;
-      --bg-msg-sys: rgba(0, 0, 0, 0.25);
+      --bg-msg-sys: rgba(0, 0, 0, 0.28);
       --text-primary: #000000;
       --text-secondary: #707579;
       --text-active-chat: #ffffff;
@@ -32,6 +33,8 @@
       --danger: #e53935;
       --shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
       --chat-pattern-opacity: 0.06;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     body.dark {
@@ -44,7 +47,7 @@
       --bg-active-chat: #8774e1;
       --bg-msg-out: #8774e1;
       --bg-msg-in: #212121;
-      --bg-msg-sys: rgba(255, 255, 255, 0.14);
+      --bg-msg-sys: rgba(255, 255, 255, 0.16);
       --text-primary: #ffffff;
       --text-secondary: #aaaaaa;
       --text-active-chat: #ffffff;
@@ -86,6 +89,117 @@
       background: transparent;
     }
 
+    /* ================= LOGIN SCREEN ================= */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-app);
+      z-index: 500;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + var(--safe-top)) 22px calc(24px + var(--safe-bottom));
+      overflow-y: auto;
+    }
+    .login-screen.open {
+      display: flex;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .login-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #37aee2, #1e96c8);
+      color: #fff;
+      font-size: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      box-shadow: 0 6px 16px rgba(51, 144, 236, 0.35);
+    }
+    .login-title {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .login-sub {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .form-group {
+      text-align: right;
+      margin-bottom: 14px;
+    }
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    .form-control {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      padding: 0 13px;
+      font-size: 14.5px;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+      background: var(--bg-app);
+    }
+    .phone-row {
+      display: flex;
+      gap: 8px;
+      direction: ltr;
+    }
+    .phone-code {
+      width: 96px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      padding: 0 8px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+    .primary-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.15s;
+    }
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* ================= APP LAYOUT ================= */
     .app-container {
       display: flex;
       height: 100dvh;
@@ -104,13 +218,15 @@
       display: flex;
       flex-direction: column;
       z-index: 10;
+      padding-top: max(8px, var(--safe-top));
+      padding-bottom: var(--safe-bottom);
     }
 
     .sidebar-top {
-      padding: 10px 14px 6px;
+      padding: 4px 12px 6px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .icon-btn {
@@ -145,7 +261,7 @@
       border-radius: 22px;
       border: 1px solid transparent;
       background: var(--bg-hover);
-      padding: 0 38px 0 14px;
+      padding: 0 36px 0 12px;
       color: var(--text-primary);
       font-size: 14px;
       outline: none;
@@ -156,7 +272,7 @@
     }
     .search-box .search-icon {
       position: absolute;
-      right: 13px;
+      right: 12px;
       color: var(--text-secondary);
       font-size: 15px;
       pointer-events: none;
@@ -174,8 +290,8 @@
       height: 0;
     }
     .folder-tab {
-      padding: 8px 12px;
-      font-size: 13.5px;
+      padding: 8px 11px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--text-secondary);
       cursor: pointer;
@@ -183,7 +299,7 @@
       white-space: nowrap;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .folder-tab.active {
       color: var(--accent);
@@ -354,8 +470,8 @@
     .nav-drawer {
       position: fixed;
       top: 0;
-      right: -290px;
-      width: 280px;
+      right: -295px;
+      width: 285px;
       height: 100dvh;
       background: var(--bg-sidebar);
       z-index: 100;
@@ -363,12 +479,13 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
+      padding-bottom: var(--safe-bottom);
     }
     .nav-drawer.open {
       right: 0;
     }
     .drawer-header {
-      padding: 20px 18px;
+      padding: calc(22px + var(--safe-top)) 18px 18px;
       background: linear-gradient(135deg, #2b7cd3, #3390ec);
       color: #fff;
     }
@@ -378,12 +495,13 @@
     .drawer-items {
       padding: 10px 0;
       flex: 1;
+      overflow-y: auto;
     }
     .drawer-item {
-      padding: 13px 20px;
+      padding: 12px 20px;
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       cursor: pointer;
       font-size: 14.5px;
       font-weight: 600;
@@ -402,6 +520,7 @@
       position: relative;
       min-width: 0;
       height: 100dvh;
+      padding-bottom: var(--safe-bottom);
     }
 
     .chat-main::before {
@@ -417,10 +536,12 @@
     }
 
     .chat-header {
-      height: 58px;
+      min-height: calc(58px + var(--safe-top));
+      padding-top: var(--safe-top);
       background: var(--bg-header);
       border-bottom: 1px solid var(--border);
-      padding: 0 12px;
+      padding-right: 10px;
+      padding-left: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -517,6 +638,20 @@
       padding: 3px 12px;
       border-radius: 14px;
       margin: 8px 0;
+    }
+
+    .notify-alert-banner {
+      align-self: center;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 16px;
+      margin: 6px 0;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
 
     .msg-row {
@@ -807,7 +942,7 @@
     /* Emoji Picker */
     .emoji-picker {
       position: absolute;
-      bottom: 66px;
+      bottom: 68px;
       right: 12px;
       width: 295px;
       background: var(--bg-header);
@@ -891,6 +1026,8 @@
       flex-direction: column;
       z-index: 40;
       overflow-y: auto;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
     }
     .info-panel.open {
       display: flex;
@@ -929,25 +1066,26 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background: rgba(0, 0, 0, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 250;
+      padding: calc(16px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
     }
     .modal-overlay.open {
       display: flex;
     }
     .modal-card {
       background: var(--bg-sidebar);
-      width: 360px;
-      max-width: 92vw;
+      width: 380px;
+      max-width: 95vw;
       border-radius: 16px;
       box-shadow: var(--shadow);
       overflow: hidden;
     }
     .modal-head {
-      padding: 14px 18px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       font-weight: 700;
       display: flex;
@@ -1015,30 +1153,63 @@
 </head>
 <body>
 
+<!-- ================= LOGIN SCREEN ================= -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">✈️</div>
+    <div class="login-title">تسجيل الدخول إلى تيليجرام</div>
+    <div class="login-sub">أدخل اسمك ورقم هاتفك للبدء في المراسلة والبحث عن الأصدقاء</div>
+
+    <div class="form-group">
+      <label class="form-label">الاسم الكامل</label>
+      <input type="text" class="form-control" id="loginNameInput" placeholder="مثال: أحمد محمد" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">رقم الهاتف</label>
+      <div class="phone-row">
+        <select class="phone-code" id="loginCountryCode">
+          <option value="+20">🇪🇬 +20</option>
+          <option value="+966">🇸🇦 +966</option>
+          <option value="+971">🇦🇪 +971</option>
+          <option value="+962">🇯🇴 +962</option>
+          <option value="+1">🇺🇸 +1</option>
+        </select>
+        <input type="tel" class="form-control" id="loginPhoneInput" placeholder="100 555 8921" style="direction: ltr; text-align: left;" />
+      </div>
+    </div>
+
+    <button class="primary-btn" id="loginSubmitBtn">دخول ←</button>
+  </div>
+</div>
+
 <div class="app-container">
   <!-- Navigation Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="nav-drawer" id="navDrawer">
     <div class="drawer-header">
-      <div class="avatar" style="background: rgba(255,255,255,0.22); margin-bottom: 12px;">أ</div>
-      <div style="font-weight: 700; font-size: 16px;">أحمد محمد</div>
-      <div style="font-size: 13px; opacity: 0.88; direction: ltr; text-align: right;">+20 100 555 8921</div>
+      <div class="avatar" id="drawerAvatar" style="background: rgba(255,255,255,0.22); margin-bottom: 12px;">أ</div>
+      <div style="font-weight: 700; font-size: 16px;" id="drawerUserName">أحمد محمد</div>
+      <div style="font-size: 13px; opacity: 0.88; direction: ltr; text-align: right;" id="drawerUserPhone">+20 100 555 8921</div>
     </div>
     <div class="drawer-items">
-      <div class="drawer-item" onclick="closeDrawer(true); selectChatById('saved', true);">
+      <div class="drawer-item" onclick="closeDrawer(); openFindFriendsModal();">
+        <span>🔎</span> <span>بحث عن أصدقاء</span>
+      </div>
+      <div class="drawer-item" onclick="closeDrawer(); openNotifyFriendsModal();">
+        <span>📣</span> <span>إرسال رسالة إشعار للأصدقاء</span>
+      </div>
+      <div class="drawer-item" onclick="closeDrawer(); selectChatById('saved', true);">
         <span>🔖</span> <span>الرسائل المحفوظة</span>
       </div>
-      <div class="drawer-item" onclick="closeDrawer(true); openNewChatModal();">
+      <div class="drawer-item" onclick="closeDrawer(); openNewGroupModal();">
         <span>👥</span> <span>مجموعة جديدة</span>
       </div>
       <div class="drawer-item" onclick="toggleTheme();">
         <span id="themeIcon">🌙</span> <span id="themeText">الوضع الليلي</span>
       </div>
-      <div class="drawer-item" onclick="closeDrawer(true); showToast('تم تفعيل الإشعارات الفورية 🔔');">
-        <span>🔔</span> <span>الإشعارات والأصوات</span>
-      </div>
-      <div class="drawer-item" onclick="closeDrawer(true); showToast('جميع المحادثات مشفرة بالكامل 🔒');">
-        <span>🛡️</span> <span>الخصوصية والأمان</span>
+      <div class="drawer-item" onclick="closeDrawer(); openLoginScreen();">
+        <span>🚪</span> <span>تغيير الحساب / تسجيل الدخول</span>
       </div>
     </div>
   </aside>
@@ -1051,6 +1222,8 @@
         <span class="search-icon">🔍</span>
         <input type="text" id="chatSearchInput" placeholder="بحث في المحادثات..." />
       </div>
+      <button class="icon-btn" id="quickFindFriendBtn" title="بحث عن أصدقاء">➕</button>
+      <button class="icon-btn" id="quickNotifyBtn" title="إرسال إشعار للأصدقاء">📣</button>
     </div>
 
     <div class="folder-tabs" id="folderTabs">
@@ -1186,14 +1359,14 @@
   <div class="ctx-item danger" onclick="ctxDelete()">🗑️ حذف</div>
 </div>
 
-<!-- Forward / New Group Modal -->
+<!-- Dynamic Modal -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-card">
     <div class="modal-head">
-      <span id="modalTitle">إعادة توجيه إلى...</span>
+      <span id="modalTitle">نافذة</span>
       <button class="icon-btn" onclick="closeModal()">✕</button>
     </div>
-    <div id="modalBody" style="max-height: 340px; overflow-y: auto; padding: 8px;"></div>
+    <div id="modalBody" style="max-height: 420px; overflow-y: auto; padding: 10px;"></div>
   </div>
 </div>
 
@@ -1203,6 +1376,14 @@
     '😀','😂','🥰','😍','😎','🤔','😭','😡','👍','👎','❤️','🔥','🎉','👏',
     '🙏','💯','✨','🚀','💡','📌','✅','❌','⚡','🌟','🤝','👀','🥳','😴',
     '🤯','🫡','🫶','💬','📱','💻','☕','🍕','🌍','🎵','🏆','🔒','📎','🎤'
+  ];
+
+  const DISCOVERABLE_FRIENDS = [
+    { id: 'f_youssef', name: 'يوسف حسن', username: '@youssef_h', bio: 'مطور تطبيقات ومهتم بالذكاء الاصطناعي', color: '#4caf50', initials: 'ي', online: true },
+    { id: 'f_mariam', name: 'مريم سعيد', username: '@mariam_s', bio: 'كاتبة ومصممة جرافيك', color: '#ff7043', initials: 'م', online: true },
+    { id: 'f_khaled', name: 'خالد إبراهيم', username: '@khaled_ib', bio: 'مهندس شبكات وأمن معلومات', color: '#29b6f6', initials: 'خ', online: false },
+    { id: 'f_nour', name: 'نور الهدى', username: '@nour_alhuda', bio: 'باحثة تقنية وصانعة محتوى', color: '#ab47bc', initials: 'ن', online: true },
+    { id: 'f_mahmoud', name: 'محمود عادل', username: '@mahmoud_adel', bio: 'مصور فوتوغرافي ومونتير', color: '#ffa726', initials: 'م', online: false }
   ];
 
   const INITIAL_CHATS = [
@@ -1238,7 +1419,7 @@
       muted: false,
       pinnedMsgId: null,
       messages: [
-        { id: 'm1', sender: 'them', text: 'أهلاً يا أحمد! أخبار المشروع إيه النهاردة؟', time: '02:10 م', reactions: {} },
+        { id: 'm1', sender: 'them', text: 'أهلاً! أخبار المشروع إيه النهاردة؟', time: '02:10 م', reactions: {} },
         { id: 'm2', sender: 'me', text: 'أهلاً يا سارة، شغالين على النسخة النهائية وهنبعتها النهاردة.', time: '02:12 م', status: 'read', reactions: { '👍': 1 } },
         { id: 'm3', sender: 'them', type: 'voice', duration: '0:07', time: '02:14 م', reactions: {} },
         { id: 'm4', sender: 'them', text: 'بعتلك رسالة صوتية فيها ملاحظات الألوان، اسمعها وقولي رأيك ✨', time: '02:15 م', reactions: {} }
@@ -1259,8 +1440,7 @@
       pinnedMsgId: 'mg1',
       messages: [
         { id: 'mg1', sender: 'them', senderName: 'كريم طارق', text: 'مرحباً بالجميع! يرجى الالتزام بقوانين المجموعة ومشاركة الأكواد بشكل منظم.', time: '09:00 ص', reactions: { '❤️': 14, '👍': 22 } },
-        { id: 'mg2', sender: 'them', senderName: 'عمر خالد', text: 'حد جرب التحديث الجديد لـ JavaScript؟ الأداء بقى أسرع بكتير!', time: '01:30 م', reactions: { '🔥': 4 } },
-        { id: 'mg3', sender: 'them', senderName: 'منى علي', replyTo: { author: 'عمر خالد', text: 'حد جرب التحديث الجديد لـ JavaScript؟' }, text: 'أيوه جربته امبارح، ممتاز جداً خصوصاً في معالجة البيانات.', time: '01:35 م', reactions: {} }
+        { id: 'mg2', sender: 'them', senderName: 'عمر خالد', text: 'حد جرب التحديث الجديد لـ JavaScript؟ الأداء بقى أسرع بكتير!', time: '01:30 م', reactions: { '🔥': 4 } }
       ]
     },
     {
@@ -1279,7 +1459,7 @@
       muted: true,
       pinnedMsgId: null,
       messages: [
-        { id: 'mc1', sender: 'them', text: '🚀 إطلاق تحديث جديد يضيف ميزات تفاعلية متقدمة للمحادثات الفورية وتحسين سرعة نقل الملفات الكبيرة حتى 4 جيجابايت.', time: '12:00 م', views: '14.2K', reactions: { '🔥': 312, '❤️': 189, '👍': 95 } }
+        { id: 'mc1', sender: 'them', text: '🚀 إطلاق تحديث جديد يضيف ميزات تفاعلية متقدمة للمحادثات الفورية وتحسين سرعة نقل الملفات الكبيرة حتى 4 جيجابايت.', time: '12:00 م', views: '14.2K', reactions: { '🔥': 312, '❤️': 189 } }
       ]
     },
     {
@@ -1299,29 +1479,12 @@
       messages: [
         { id: 'mb1', sender: 'them', text: 'أهلاً بك! أنا بوت تيليجرام الذكي 🤖\nاختر أحد الأوامر بالأسفل أو اكتب لي أي رسالة وسأرد عليك فوراً.', time: '11:00 ص', reactions: {} }
       ]
-    },
-    {
-      id: 'c5',
-      name: 'طارق عبدالرحمن',
-      type: 'private',
-      color: '#ee7aae',
-      initials: 'ط',
-      online: false,
-      status: 'آخر ظهور منذ 15 دقيقة',
-      bio: 'مهندس برمجيات | مهتم بالأمن السيبراني',
-      username: '@tarek_dev',
-      unread: 0,
-      muted: false,
-      pinnedMsgId: null,
-      messages: [
-        { id: 'mt1', sender: 'me', text: 'هنتقابل على القهوة الساعة 8؟', time: 'أمس', status: 'read', reactions: {} },
-        { id: 'mt2', sender: 'them', text: 'تمام يا بطل، مستنيك هناك 👍', time: 'أمس', reactions: { '👍': 1 } }
-      ]
     }
   ];
 
   // ================= STATE =================
-  let chats = JSON.parse(localStorage.getItem('tg_app_chats_v2')) || INITIAL_CHATS;
+  let currentUser = JSON.parse(localStorage.getItem('tg_user_v1')) || null;
+  let chats = JSON.parse(localStorage.getItem('tg_app_chats_v3')) || INITIAL_CHATS;
   let activeChatId = 'c1';
   let activeFolder = 'all';
   let replyTarget = null;
@@ -1334,8 +1497,55 @@
   let lastBackPressTime = 0;
 
   function saveState() {
-    localStorage.setItem('tg_app_chats_v2', JSON.stringify(chats));
+    localStorage.setItem('tg_app_chats_v3', JSON.stringify(chats));
   }
+
+  function saveUser() {
+    localStorage.setItem('tg_user_v1', JSON.stringify(currentUser));
+  }
+
+  // ================= LOGIN HANDLERS =================
+  function syncUserUI() {
+    if (!currentUser) return;
+    document.getElementById('drawerAvatar').textContent = currentUser.name.trim().charAt(0) || 'أ';
+    document.getElementById('drawerUserName').textContent = currentUser.name;
+    document.getElementById('drawerUserPhone').textContent = currentUser.phone;
+  }
+
+  function openLoginScreen() {
+    if (currentUser) {
+      document.getElementById('loginNameInput').value = currentUser.name || '';
+    }
+    document.getElementById('loginScreen').classList.add('open');
+  }
+
+  function closeLoginScreen() {
+    document.getElementById('loginScreen').classList.remove('open');
+  }
+
+  document.getElementById('loginSubmitBtn').onclick = () => {
+    const nameVal = document.getElementById('loginNameInput').value.trim();
+    const codeVal = document.getElementById('loginCountryCode').value;
+    const phoneVal = document.getElementById('loginPhoneInput').value.trim();
+
+    if (!nameVal) {
+      showToast('من فضلك أدخل اسمك أولاً');
+      return;
+    }
+    if (!phoneVal) {
+      showToast('من فضلك أدخل رقم الهاتف');
+      return;
+    }
+
+    currentUser = {
+      name: nameVal,
+      phone: `${codeVal} ${phoneVal}`
+    };
+    saveUser();
+    syncUserUI();
+    closeLoginScreen();
+    showToast(`أهلاً بك يا ${currentUser.name} 👋`);
+  };
 
   // ================= MOBILE BACK BUTTON & NAVIGATION STACK =================
   function pushNavState(viewName) {
@@ -1344,49 +1554,42 @@
     } catch (e) {}
   }
 
-  // تهيئة حالة أمان في سجل المتصفح حتى لا يخرج التطبيق عند أول ضغطة رجوع
   try {
     history.replaceState({ tgView: 'root' }, '');
     history.pushState({ tgView: 'guard' }, '');
   } catch (e) {}
 
   function handleBackStep() {
-    // 1. إغلاق القائمة المنبثقة للرسالة إن وجدت
     const ctxMenu = document.getElementById('msgContextMenu');
     if (ctxMenu.classList.contains('open')) {
-      closeContextMenu(true);
+      closeContextMenu();
       return true;
     }
 
-    // 2. إغلاق النوافذ المنبثقة (إعادة توجيه / مجموعة جديدة)
     const modal = document.getElementById('modalOverlay');
     if (modal.classList.contains('open')) {
-      closeModal(true);
+      closeModal();
       return true;
     }
 
-    // 3. إغلاق لوحة الإيموجي
     const emojiPicker = document.getElementById('emojiPicker');
     if (emojiPicker.classList.contains('open')) {
       emojiPicker.classList.remove('open');
       return true;
     }
 
-    // 4. إغلاق القائمة الجانبية (Drawer)
     const drawer = document.getElementById('navDrawer');
     if (drawer.classList.contains('open')) {
-      closeDrawer(true);
+      closeDrawer();
       return true;
     }
 
-    // 5. إغلاق لوحة معلومات المحادثة
     const infoPanel = document.getElementById('infoPanel');
     if (infoPanel.classList.contains('open')) {
       infoPanel.classList.remove('open');
       return true;
     }
 
-    // 6. إغلاق شريط البحث داخل المحادثة
     const inChatSearch = document.getElementById('inChatSearchBar');
     if (inChatSearch.classList.contains('open')) {
       inChatSearch.classList.remove('open');
@@ -1395,7 +1598,6 @@
       return true;
     }
 
-    // 7. الرجوع من المحادثة المفتوحة إلى قائمة المحادثات على الموبايل
     const chatMain = document.getElementById('chatMain');
     if (chatMain.classList.contains('mobile-open')) {
       chatMain.classList.remove('mobile-open');
@@ -1406,18 +1608,14 @@
     return false;
   }
 
-  // زر الرجوع داخل الواجهة
   function requestAppBack() {
     if (handleBackStep()) {
-      // مزامنة سجل المتصفح
       try { history.pushState({ tgView: 'guard' }, ''); } catch (e) {}
     }
   }
 
-  // اعتراض زر الرجوع الفعلي في الهاتف (Android / Mobile Browser / WebView)
   window.addEventListener('popstate', function () {
     const handled = handleBackStep();
-    // إعادة دفع حالة الحماية دائماً لمنع إغلاق التطبيق
     try {
       history.pushState({ tgView: 'guard' }, '');
     } catch (e) {}
@@ -1463,6 +1661,7 @@
     const filtered = chats.filter(c => {
       const matchFolder = activeFolder === 'all' || c.type === activeFolder;
       const matchQuery = !query || c.name.toLowerCase().includes(query) ||
+        (c.username && c.username.toLowerCase().includes(query)) ||
         c.messages.some(m => m.text && m.text.toLowerCase().includes(query));
       return matchFolder && matchQuery;
     });
@@ -1473,6 +1672,7 @@
       if (lastMsg) {
         if (lastMsg.type === 'voice') previewText = `🎤 رسالة صوتية (${lastMsg.duration})`;
         else if (lastMsg.type === 'file') previewText = `📎 ${lastMsg.fileName}`;
+        else if (lastMsg.type === 'notify') previewText = `📣 إشعار: ${lastMsg.text}`;
         else {
           const prefix = lastMsg.sender === 'me' ? 'أنت: ' : (lastMsg.senderName ? `${lastMsg.senderName}: ` : '');
           previewText = prefix + lastMsg.text;
@@ -1510,6 +1710,130 @@
     });
 
     updateFolderBadges();
+  }
+
+  // ================= FIND FRIENDS MODAL =================
+  function openFindFriendsModal() {
+    document.getElementById('modalTitle').textContent = 'بحث عن أصدقاء';
+    const body = document.getElementById('modalBody');
+    body.innerHTML = `
+      <input type="text" id="friendSearchBox" placeholder="ابحث بالاسم أو @username..." style="width:100%; height:40px; border-radius:12px; border:1px solid var(--border); background:var(--bg-hover); color:var(--text-primary); padding:0 12px; margin-bottom:10px; outline:none;" />
+      <div id="friendSearchResults"></div>
+    `;
+
+    const renderFriendsList = (q = '') => {
+      const term = q.trim().toLowerCase();
+      const resEl = document.getElementById('friendSearchResults');
+      resEl.innerHTML = '';
+
+      const matches = DISCOVERABLE_FRIENDS.filter(f =>
+        !term || f.name.toLowerCase().includes(term) || f.username.toLowerCase().includes(term)
+      );
+
+      if (matches.length === 0) {
+        resEl.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-secondary); font-size:13.5px;">لا يوجد أصدقاء مطابقون للبحث</div>`;
+        return;
+      }
+
+      matches.forEach(friend => {
+        const alreadyInChats = chats.some(c => c.id === friend.id || c.username === friend.username);
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px; border-radius:12px;';
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div class="avatar sm" style="background:${friend.color}">${friend.initials}</div>
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${friend.name}</div>
+              <div style="font-size:12px; color:var(--accent); direction:ltr; text-align:right;">${friend.username}</div>
+            </div>
+          </div>
+          <button style="padding:6px 12px; border-radius:10px; border:none; background:var(--accent); color:#fff; font-weight:700; font-size:12.5px; cursor:pointer; flex-shrink:0;">
+            ${alreadyInChats ? 'فتح' : 'إضافة'}
+          </button>
+        `;
+        row.querySelector('button').onclick = () => {
+          let existing = chats.find(c => c.id === friend.id || c.username === friend.username);
+          if (!existing) {
+            existing = {
+              id: friend.id,
+              name: friend.name,
+              type: 'private',
+              color: friend.color,
+              initials: friend.initials,
+              online: friend.online,
+              status: friend.online ? 'متصل الآن' : 'غير متصل',
+              bio: friend.bio,
+              username: friend.username,
+              unread: 0,
+              muted: false,
+              pinnedMsgId: null,
+              messages: [
+                { id: 'm_init_' + Date.now(), sender: 'them', text: `أهلاً بك! تم إضافتي كصديق 👋`, time: getCurrentTimeStr(), reactions: {} }
+              ]
+            };
+            chats.unshift(existing);
+            saveState();
+          }
+          closeModal();
+          selectChatById(existing.id, true);
+          showToast(`تم فتح محادثة ${friend.name}`);
+        };
+        resEl.appendChild(row);
+      });
+    };
+
+    renderFriendsList('');
+    document.getElementById('friendSearchBox').oninput = (e) => renderFriendsList(e.target.value);
+    document.getElementById('modalOverlay').classList.add('open');
+    pushNavState('modal');
+  }
+
+  // ================= SEND NOTIFICATION TO FRIENDS MODAL =================
+  function openNotifyFriendsModal() {
+    document.getElementById('modalTitle').textContent = '📣 إرسال رسالة إشعار للأصدقاء';
+    const body = document.getElementById('modalBody');
+
+    const privateChats = chats.filter(c => c.type === 'private' && c.id !== 'saved');
+
+    body.innerHTML = `
+      <div style="font-size:13px; color:var(--text-secondary); margin-bottom:8px;">اكتب نص الإشعار الذي سيصل لأصدقائك:</div>
+      <textarea id="notifyMsgInput" rows="3" placeholder="مثال: أنا متاح الآن، من يريد اللعب أو الدردشة؟" style="width:100%; border-radius:12px; border:1px solid var(--border); background:var(--bg-hover); color:var(--text-primary); padding:10px; font-size:14px; outline:none; resize:none; margin-bottom:10px;"></textarea>
+      <div style="font-size:12.5px; font-weight:700; margin-bottom:6px;">المستلمون (${privateChats.length} صديق):</div>
+      <div style="max-height:110px; overflow-y:auto; margin-bottom:12px; padding:6px; background:var(--bg-hover); border-radius:10px; font-size:13px;">
+        ${privateChats.map(c => `<div style="padding:2px 0;">• ${escapeHtml(c.name)}</div>`).join('')}
+      </div>
+      <button id="sendNotifyConfirmBtn" class="primary-btn" style="margin-top:0;">إرسال الإشعار الآن 🔔</button>
+    `;
+
+    document.getElementById('sendNotifyConfirmBtn').onclick = () => {
+      const txt = document.getElementById('notifyMsgInput').value.trim();
+      if (!txt) {
+        showToast('اكتب نص الإشعار أولاً');
+        return;
+      }
+
+      const senderLabel = currentUser ? currentUser.name : 'أنت';
+      privateChats.forEach(c => {
+        c.messages.push({
+          id: 'n_' + Date.now() + '_' + c.id,
+          sender: 'me',
+          type: 'notify',
+          text: `🔔 إشعار من ${senderLabel}: ${txt}`,
+          time: getCurrentTimeStr(),
+          status: 'read',
+          reactions: {}
+        });
+      });
+
+      saveState();
+      closeModal();
+      renderChatList();
+      renderActiveChat();
+      showToast(`تم إرسال الإشعار إلى ${privateChats.length} من الأصدقاء 🔔`);
+    };
+
+    document.getElementById('modalOverlay').classList.add('open');
+    pushNavState('modal');
   }
 
   // ================= RENDER ACTIVE CHAT =================
@@ -1591,11 +1915,18 @@
       : chat.messages;
 
     msgsToRender.forEach(msg => {
+      if (msg.type === 'notify') {
+        const banner = document.createElement('div');
+        banner.className = 'notify-alert-banner';
+        banner.textContent = `${msg.text} • ${msg.time}`;
+        messagesAreaEl.appendChild(banner);
+        return;
+      }
+
       const row = document.createElement('div');
       row.id = `msg-${msg.id}`;
       row.className = `msg-row ${msg.sender === 'me' ? 'out' : 'in'}`;
 
-      // دعم الضغط المطول على الموبايل وكليك يمين على الكمبيوتر
       let pressTimer;
       row.addEventListener('touchstart', (e) => {
         const touch = e.touches[0];
@@ -1753,21 +2084,21 @@
         if (userText.startsWith('/weather')) {
           replyText = '☀️ حالة الطقس اليوم:\nالقاهرة: 27°C صافي ومشمس\nالرياح: 14 كم/ساعة';
         } else if (userText.startsWith('/currency')) {
-          replyText = '💱 أسعار العملات التقريبية:\n1 دولار أمريكي = 49.50 جنيه\n1 يورو = 53.20 جنيه\n1 ريال سعودي = 13.20 جنيه';
+          replyText = '💱 أسعار العملات التقريبية:\n1 دولار أمريكي = 49.50 جنيه\n1 يورو = 53.20 جنيه';
         } else if (userText.startsWith('/quote')) {
           replyText = '💡 "الطريقة الوحيدة لإنجاز عمل عظيم هي أن تحب ما تفعله."';
         } else if (userText.startsWith('/start')) {
           replyText = 'أهلاً بك مجدداً! اختر أمراً من القائمة بالأسفل للتجربة 🚀';
         } else {
-          replyText = `تم استلام رسالتك: "${userText}" ✅\nجرب أوامر /weather أو /currency أو /quote`;
+          replyText = `تم استلام رسالتك: "${userText}" ✅`;
         }
       } else if (chat.type === 'group') {
-        replyText = 'فكرة ممتازة يا أحمد! 👍';
+        replyText = 'فكرة ممتازة! 👍';
       } else {
         const replies = [
           'تمام جداً، وصلت الفكرة 👌',
           'جميل أوي! خلينا نكمل على كده 🔥',
-          'تسلم يا أحمد، هراجع التفاصيل وأرد عليك حالاً.',
+          'تسلم، هراجع التفاصيل وأرد عليك حالاً.',
           'ممتاز! ده بالظبط اللي كنا محتاجينه ✨'
         ];
         replyText = replies[Math.floor(Math.random() * replies.length)];
@@ -2026,9 +2357,9 @@
     document.getElementById('modalTitle').textContent = 'إنشاء مجموعة جديدة';
     const body = document.getElementById('modalBody');
     body.innerHTML = `
-      <div style="padding: 10px;">
+      <div>
         <input id="newGroupNameInput" type="text" placeholder="اسم المجموعة..." style="width:100%; height:42px; border-radius:10px; border:1px solid var(--border); padding:0 12px; background:var(--bg-hover); color:var(--text-primary); margin-bottom:12px; outline:none;" />
-        <button onclick="createNewGroup()" style="width:100%; height:42px; border-radius:10px; border:none; background:var(--accent); color:#fff; font-weight:700; cursor:pointer;">إنشاء المجموعة</button>
+        <button onclick="createNewGroup()" class="primary-btn" style="margin-top:0;">إنشاء المجموعة</button>
       </div>
     `;
     document.getElementById('modalOverlay').classList.add('open');
@@ -2113,7 +2444,7 @@
     t.textContent = msg;
     Object.assign(t.style, {
       position: 'fixed', bottom: '76px', left: '50%', transform: 'translateX(-50%)',
-      background: 'rgba(0,0,0,0.82)', color: '#fff', padding: '8px 18px',
+      background: 'rgba(0,0,0,0.84)', color: '#fff', padding: '8px 18px',
       borderRadius: '20px', fontSize: '13.5px', zIndex: 999, whiteSpace: 'nowrap'
     });
     document.body.appendChild(t);
@@ -2125,13 +2456,15 @@
     document.getElementById('drawerBackdrop').classList.remove('open');
   }
 
-  // Event Bindings
   document.getElementById('menuBtn').onclick = () => {
     document.getElementById('navDrawer').classList.add('open');
     document.getElementById('drawerBackdrop').classList.add('open');
     pushNavState('drawer');
   };
   document.getElementById('drawerBackdrop').onclick = closeDrawer;
+
+  document.getElementById('quickFindFriendBtn').onclick = openFindFriendsModal;
+  document.getElementById('quickNotifyBtn').onclick = openNotifyFriendsModal;
 
   document.getElementById('chatSearchInput').oninput = renderChatList;
 
@@ -2165,7 +2498,6 @@
     }
   };
 
-  // Emoji Picker
   const emojiGrid = document.getElementById('emojiGrid');
   EMOJIS.forEach(em => {
     const cell = document.createElement('div');
@@ -2186,7 +2518,6 @@
     if (picker.classList.contains('open')) pushNavState('emoji');
   };
 
-  // File Attachment
   document.getElementById('attachBtn').onclick = () => document.getElementById('hiddenFileInput').click();
   document.getElementById('hiddenFileInput').onchange = (e) => {
     const file = e.target.files[0];
@@ -2209,7 +2540,6 @@
     e.target.value = '';
   };
 
-  // Info Panel
   function openInfoPanel() {
     const panel = document.getElementById('infoPanel');
     panel.classList.add('open');
@@ -2221,7 +2551,6 @@
   document.getElementById('toggleMuteBtn').onclick = toggleMuteChat;
   document.getElementById('cancelReplyBtn').onclick = cancelReplyOrEdit;
 
-  // In-chat Search
   document.getElementById('toggleInChatSearch').onclick = () => {
     const bar = document.getElementById('inChatSearchBar');
     bar.classList.toggle('open');
@@ -2253,6 +2582,11 @@
   });
 
   // Boot
+  if (!currentUser) {
+    openLoginScreen();
+  } else {
+    syncUserUI();
+  }
   renderChatList();
   selectChatById(activeChatId, false);
 </script>
