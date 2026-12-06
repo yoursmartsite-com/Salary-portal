@@ -35,6 +35,7 @@
       --chat-pattern-opacity: 0.06;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --top-offset: calc(var(--safe-top) + 26px);
     }
 
     body.dark {
@@ -89,8 +90,8 @@
       background: transparent;
     }
 
-    /* ================= LOGIN SCREEN ================= */
-    .login-screen {
+    /* ================= AUTH SCREEN (EXTERNAL LOGIN / SIGNUP) ================= */
+    .auth-screen {
       position: fixed;
       inset: 0;
       background: var(--bg-app);
@@ -99,92 +100,98 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: calc(24px + var(--safe-top)) 22px calc(24px + var(--safe-bottom));
+      padding: calc(var(--top-offset) + 12px) 20px calc(24px + var(--safe-bottom));
       overflow-y: auto;
     }
-    .login-screen.open {
+    .auth-screen.open {
       display: flex;
     }
-    .login-card {
+    .auth-card {
       width: 100%;
       max-width: 390px;
       background: var(--bg-sidebar);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 28px 22px;
+      padding: 24px 20px;
       box-shadow: var(--shadow);
       text-align: center;
     }
-    .login-logo {
-      width: 78px;
-      height: 78px;
+    .auth-logo {
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
       background: linear-gradient(135deg, #37aee2, #1e96c8);
       color: #fff;
-      font-size: 38px;
+      font-size: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 0 auto 14px;
-      box-shadow: 0 6px 16px rgba(51, 144, 236, 0.35);
+      margin: 0 auto 12px;
+      box-shadow: 0 6px 16px rgba(51, 144, 236, 0.3);
     }
-    .login-title {
-      font-size: 21px;
+    .auth-title {
+      font-size: 19px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
-    .login-sub {
-      font-size: 13.5px;
+    .auth-sub {
+      font-size: 13px;
       color: var(--text-secondary);
-      margin-bottom: 20px;
-      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-hover);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      gap: 4px;
+    }
+    .auth-tab {
+      height: 36px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--bg-sidebar);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
     }
     .form-group {
       text-align: right;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .form-label {
       display: block;
       font-size: 12.5px;
       font-weight: 700;
       color: var(--text-secondary);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
     .form-control {
       width: 100%;
-      height: 44px;
+      height: 43px;
       border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--bg-hover);
       color: var(--text-primary);
       padding: 0 13px;
-      font-size: 14.5px;
+      font-size: 14px;
       outline: none;
     }
     .form-control:focus {
       border-color: var(--accent);
       background: var(--bg-app);
     }
-    .phone-row {
-      display: flex;
-      gap: 8px;
-      direction: ltr;
-    }
-    .phone-code {
-      width: 96px;
-      height: 44px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--bg-hover);
-      color: var(--text-primary);
-      padding: 0 8px;
-      font-size: 14px;
-      font-weight: 600;
-      outline: none;
-    }
     .primary-btn {
       width: 100%;
-      height: 46px;
+      height: 45px;
       border-radius: 12px;
       border: none;
       background: var(--accent);
@@ -218,15 +225,15 @@
       display: flex;
       flex-direction: column;
       z-index: 10;
-      padding-top: max(8px, var(--safe-top));
+      padding-top: var(--top-offset);
       padding-bottom: var(--safe-bottom);
     }
 
     .sidebar-top {
-      padding: 4px 12px 6px;
+      padding: 4px 10px 6px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .icon-btn {
@@ -257,13 +264,13 @@
     }
     .search-box input {
       width: 100%;
-      height: 40px;
+      height: 39px;
       border-radius: 22px;
       border: 1px solid transparent;
       background: var(--bg-hover);
-      padding: 0 36px 0 12px;
+      padding: 0 34px 0 12px;
       color: var(--text-primary);
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
     }
     .search-box input:focus {
@@ -272,9 +279,9 @@
     }
     .search-box .search-icon {
       position: absolute;
-      right: 12px;
+      right: 11px;
       color: var(--text-secondary);
-      font-size: 15px;
+      font-size: 14px;
       pointer-events: none;
     }
 
@@ -282,7 +289,7 @@
     .folder-tabs {
       display: flex;
       gap: 4px;
-      padding: 4px 12px 0;
+      padding: 2px 10px 0;
       border-bottom: 1px solid var(--border);
       overflow-x: auto;
     }
@@ -290,7 +297,7 @@
       height: 0;
     }
     .folder-tab {
-      padding: 8px 11px;
+      padding: 8px 10px;
       font-size: 13px;
       font-weight: 600;
       color: var(--text-secondary);
@@ -306,15 +313,12 @@
       border-bottom-color: var(--accent);
     }
     .folder-badge {
-      background: var(--text-secondary);
+      background: var(--accent);
       color: #fff;
       font-size: 11px;
       padding: 1px 6px;
       border-radius: 10px;
       line-height: 1.4;
-    }
-    .folder-tab.active .folder-badge {
-      background: var(--accent);
     }
 
     /* Chat List */
@@ -322,6 +326,17 @@
       flex: 1;
       overflow-y: auto;
       padding: 6px 8px;
+    }
+
+    .empty-state-box {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 18px;
+      color: var(--text-secondary);
     }
 
     .chat-item {
@@ -342,40 +357,27 @@
     }
 
     .avatar {
-      width: 50px;
-      height: 50px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 19px;
+      font-size: 18px;
       color: #fff;
       flex-shrink: 0;
       position: relative;
     }
     .avatar.sm {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       font-size: 15px;
     }
     .avatar.lg {
-      width: 90px;
-      height: 90px;
-      font-size: 34px;
-    }
-    .online-dot {
-      width: 13px;
-      height: 13px;
-      background: #4fae4e;
-      border: 2.5px solid var(--bg-sidebar);
-      border-radius: 50%;
-      position: absolute;
-      bottom: 1px;
-      left: 1px;
-    }
-    .chat-item.active .online-dot {
-      border-color: var(--bg-active-chat);
+      width: 84px;
+      height: 84px;
+      font-size: 32px;
     }
 
     .chat-meta {
@@ -394,29 +396,15 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .verified-badge {
-      color: var(--accent);
-      font-size: 14px;
-    }
-    .chat-item.active .verified-badge {
-      color: #fff;
     }
     .chat-time {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-secondary);
       flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      gap: 3px;
     }
     .chat-item.active .chat-time {
       color: rgba(255, 255, 255, 0.85);
     }
-
     .chat-bottom-row {
       display: flex;
       justify-content: space-between;
@@ -424,7 +412,7 @@
       gap: 6px;
     }
     .chat-preview {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
@@ -433,23 +421,18 @@
     .chat-item.active .chat-preview {
       color: rgba(255, 255, 255, 0.9);
     }
-
     .unread-badge {
       background: var(--accent);
       color: #fff;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      min-width: 21px;
-      height: 21px;
+      min-width: 20px;
+      height: 20px;
       padding: 0 6px;
-      border-radius: 11px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-    }
-    .unread-badge.muted {
-      background: var(--text-secondary);
     }
     .chat-item.active .unread-badge {
       background: #fff;
@@ -485,7 +468,7 @@
       right: 0;
     }
     .drawer-header {
-      padding: calc(22px + var(--safe-top)) 18px 18px;
+      padding: calc(var(--top-offset) + 12px) 18px 18px;
       background: linear-gradient(135deg, #2b7cd3, #3390ec);
       color: #fff;
     }
@@ -536,8 +519,8 @@
     }
 
     .chat-header {
-      min-height: calc(58px + var(--safe-top));
-      padding-top: var(--safe-top);
+      min-height: calc(56px + var(--top-offset));
+      padding-top: var(--top-offset);
       background: var(--bg-header);
       border-bottom: 1px solid var(--border);
       padding-right: 10px;
@@ -565,31 +548,25 @@
     }
     .header-name {
       font-weight: 700;
-      font-size: 15.5px;
+      font-size: 15px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .header-status {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-secondary);
     }
-    .header-status.online {
-      color: var(--accent);
-      font-weight: 600;
-    }
-
     .header-actions {
       display: flex;
       align-items: center;
       gap: 2px;
     }
 
-    /* Pinned Bar */
     .pinned-bar {
       background: var(--bg-header);
       border-bottom: 1px solid var(--border);
-      padding: 6px 16px;
+      padding: 6px 14px;
       display: none;
       align-items: center;
       justify-content: space-between;
@@ -599,25 +576,7 @@
     .pinned-bar.visible {
       display: flex;
     }
-    .pinned-content {
-      border-right: 3px solid var(--accent);
-      padding-right: 10px;
-      min-width: 0;
-    }
-    .pinned-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .pinned-text {
-      font-size: 13px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
 
-    /* Messages Container */
     .messages-area {
       flex: 1;
       overflow-y: auto;
@@ -633,7 +592,7 @@
       align-self: center;
       background: var(--bg-msg-sys);
       color: #fff;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       padding: 3px 12px;
       border-radius: 14px;
@@ -651,7 +610,6 @@
       margin: 6px 0;
       max-width: 90%;
       text-align: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
 
     .msg-row {
@@ -676,7 +634,6 @@
     .msg-bubble {
       padding: 8px 12px 6px;
       border-radius: 14px;
-      position: relative;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
       word-wrap: break-word;
       user-select: text;
@@ -691,13 +648,6 @@
     .msg-row.in .msg-bubble {
       background: var(--bg-msg-in);
       border-bottom-left-radius: 4px;
-    }
-
-    .msg-sender-name {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 2px;
     }
 
     .forwarded-tag {
@@ -722,20 +672,6 @@
       background: rgba(255, 255, 255, 0.15);
       border-right-color: #fff;
     }
-    .reply-quote-author {
-      font-weight: 700;
-      color: var(--accent);
-    }
-    body.dark .msg-row.out .reply-quote-author {
-      color: #fff;
-    }
-    .reply-quote-text {
-      opacity: 0.85;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 230px;
-    }
 
     .msg-text {
       font-size: 14.5px;
@@ -743,7 +679,6 @@
       white-space: pre-wrap;
     }
 
-    /* Voice Player */
     .voice-player {
       display: flex;
       align-items: center;
@@ -826,9 +761,6 @@
       padding: 2px 8px;
       font-size: 12.5px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
       border: 1px solid var(--accent);
     }
     body.dark .msg-row.out .reaction-pill {
@@ -837,28 +769,6 @@
       border-color: #fff;
     }
 
-    /* Bot Quick Commands */
-    .bot-commands {
-      display: flex;
-      gap: 6px;
-      padding: 6px 12%;
-      overflow-x: auto;
-      z-index: 3;
-      flex-shrink: 0;
-    }
-    .bot-cmd-chip {
-      background: var(--bg-header);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      padding: 5px 12px;
-      border-radius: 16px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* Input Area */
     .chat-input-wrapper {
       padding: 6px 12% 10px;
       z-index: 5;
@@ -866,7 +776,6 @@
       flex-direction: column;
       flex-shrink: 0;
     }
-
     .reply-preview-bar {
       background: var(--bg-input);
       border-radius: 14px 14px 0 0;
@@ -879,7 +788,6 @@
     .reply-preview-bar.visible {
       display: flex;
     }
-
     .chat-input-box {
       display: flex;
       align-items: flex-end;
@@ -899,7 +807,6 @@
       border-top-right-radius: 0;
       border-top-left-radius: 0;
     }
-
     .input-pill textarea {
       flex: 1;
       border: none;
@@ -913,7 +820,6 @@
       outline: none;
       padding: 4px 0;
     }
-
     .send-circle-btn {
       width: 46px;
       height: 46px;
@@ -939,7 +845,6 @@
       100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0); }
     }
 
-    /* Emoji Picker */
     .emoji-picker {
       position: absolute;
       bottom: 68px;
@@ -974,7 +879,6 @@
       background: var(--bg-hover);
     }
 
-    /* Context Menu */
     .context-menu {
       position: fixed;
       background: var(--bg-header);
@@ -1017,7 +921,6 @@
       color: var(--danger);
     }
 
-    /* Info Panel */
     .info-panel {
       width: 320px;
       background: var(--bg-sidebar);
@@ -1026,14 +929,14 @@
       flex-direction: column;
       z-index: 40;
       overflow-y: auto;
-      padding-top: var(--safe-top);
+      padding-top: var(--top-offset);
       padding-bottom: var(--safe-bottom);
     }
     .info-panel.open {
       display: flex;
     }
     .info-header {
-      height: 58px;
+      height: 54px;
       padding: 0 12px;
       display: flex;
       align-items: center;
@@ -1042,7 +945,7 @@
       font-weight: 700;
     }
     .info-profile {
-      padding: 24px 16px;
+      padding: 20px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1062,7 +965,6 @@
       color: var(--text-secondary);
     }
 
-    /* Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -1071,7 +973,7 @@
       align-items: center;
       justify-content: center;
       z-index: 250;
-      padding: calc(16px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
+      padding: calc(var(--top-offset) + 8px) 14px calc(16px + var(--safe-bottom));
     }
     .modal-overlay.open {
       display: flex;
@@ -1093,7 +995,6 @@
       align-items: center;
     }
 
-    /* Search inside chat */
     .in-chat-search {
       background: var(--bg-header);
       border-bottom: 1px solid var(--border);
@@ -1117,7 +1018,6 @@
       outline: none;
     }
 
-    /* Mobile Responsive */
     @media (max-width: 820px) {
       .sidebar {
         width: 100%;
@@ -1136,7 +1036,7 @@
       .mobile-back-btn {
         display: flex;
       }
-      .messages-area, .chat-input-wrapper, .bot-commands {
+      .messages-area, .chat-input-wrapper {
         padding-right: 10px;
         padding-left: 10px;
       }
@@ -1153,44 +1053,46 @@
 </head>
 <body>
 
-<!-- ================= LOGIN SCREEN ================= -->
-<div class="login-screen" id="loginScreen">
-  <div class="login-card">
-    <div class="login-logo">✈️</div>
-    <div class="login-title">تسجيل الدخول إلى تيليجرام</div>
-    <div class="login-sub">أدخل اسمك ورقم هاتفك للبدء في المراسلة والبحث عن الأصدقاء</div>
+<!-- ================= EXTERNAL AUTH SCREEN (LOGIN & SIGNUP BY EMAIL) ================= -->
+<div class="auth-screen open" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">✈️</div>
+    <div class="auth-title" id="authHeading">تسجيل الدخول</div>
+    <div class="auth-sub" id="authSubtitle">سجل دخولك ببريدك الإلكتروني للوصول إلى حسابك</div>
 
-    <div class="form-group">
-      <label class="form-label">الاسم الكامل</label>
-      <input type="text" class="form-control" id="loginNameInput" placeholder="مثال: أحمد محمد" />
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tabLoginBtn">تسجيل دخول</button>
+      <button type="button" class="auth-tab" id="tabSignupBtn">إنشاء حساب</button>
+    </div>
+
+    <div class="form-group" id="nameGroup" style="display: none;">
+      <label class="form-label">الاسم</label>
+      <input type="text" class="form-control" id="authNameInput" placeholder="اكتب اسمك" />
     </div>
 
     <div class="form-group">
-      <label class="form-label">رقم الهاتف</label>
-      <div class="phone-row">
-        <select class="phone-code" id="loginCountryCode">
-          <option value="+20">🇪🇬 +20</option>
-          <option value="+966">🇸🇦 +966</option>
-          <option value="+971">🇦🇪 +971</option>
-          <option value="+962">🇯🇴 +962</option>
-          <option value="+1">🇺🇸 +1</option>
-        </select>
-        <input type="tel" class="form-control" id="loginPhoneInput" placeholder="100 555 8921" style="direction: ltr; text-align: left;" />
-      </div>
+      <label class="form-label">البريد الإلكتروني</label>
+      <input type="email" class="form-control" id="authEmailInput" placeholder="name@example.com" style="direction: ltr; text-align: left;" />
     </div>
 
-    <button class="primary-btn" id="loginSubmitBtn">دخول ←</button>
+    <div class="form-group">
+      <label class="form-label">كلمة المرور</label>
+      <input type="password" class="form-control" id="authPassInput" placeholder="••••••••" style="direction: ltr; text-align: left;" />
+    </div>
+
+    <button type="button" class="primary-btn" id="authSubmitBtn">دخول</button>
   </div>
 </div>
 
-<div class="app-container">
+<!-- ================= MAIN APPLICATION ================= -->
+<div class="app-container" id="appContainer" style="display: none;">
   <!-- Navigation Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="nav-drawer" id="navDrawer">
     <div class="drawer-header">
-      <div class="avatar" id="drawerAvatar" style="background: rgba(255,255,255,0.22); margin-bottom: 12px;">أ</div>
-      <div style="font-weight: 700; font-size: 16px;" id="drawerUserName">أحمد محمد</div>
-      <div style="font-size: 13px; opacity: 0.88; direction: ltr; text-align: right;" id="drawerUserPhone">+20 100 555 8921</div>
+      <div class="avatar" id="drawerAvatar" style="background: rgba(255,255,255,0.22); margin-bottom: 10px;">م</div>
+      <div style="font-weight: 700; font-size: 16px;" id="drawerUserName">المستخدم</div>
+      <div style="font-size: 12.5px; opacity: 0.9; direction: ltr; text-align: right;" id="drawerUserEmail"></div>
     </div>
     <div class="drawer-items">
       <div class="drawer-item" onclick="closeDrawer(); openFindFriendsModal();">
@@ -1199,17 +1101,14 @@
       <div class="drawer-item" onclick="closeDrawer(); openNotifyFriendsModal();">
         <span>📣</span> <span>إرسال رسالة إشعار للأصدقاء</span>
       </div>
-      <div class="drawer-item" onclick="closeDrawer(); selectChatById('saved', true);">
-        <span>🔖</span> <span>الرسائل المحفوظة</span>
-      </div>
       <div class="drawer-item" onclick="closeDrawer(); openNewGroupModal();">
-        <span>👥</span> <span>مجموعة جديدة</span>
+        <span>👥</span> <span>إنشاء مجموعة</span>
       </div>
       <div class="drawer-item" onclick="toggleTheme();">
         <span id="themeIcon">🌙</span> <span id="themeText">الوضع الليلي</span>
       </div>
-      <div class="drawer-item" onclick="closeDrawer(); openLoginScreen();">
-        <span>🚪</span> <span>تغيير الحساب / تسجيل الدخول</span>
+      <div class="drawer-item" onclick="closeDrawer(); logoutToAuthScreen();" style="color: var(--danger);">
+        <span>🚪</span> <span>تسجيل الخروج</span>
       </div>
     </div>
   </aside>
@@ -1227,11 +1126,9 @@
     </div>
 
     <div class="folder-tabs" id="folderTabs">
-      <div class="folder-tab active" data-folder="all">الكل <span class="folder-badge" id="badge-all">0</span></div>
-      <div class="folder-tab" data-folder="private">شخصية <span class="folder-badge" id="badge-private">0</span></div>
-      <div class="folder-tab" data-folder="group">مجموعات <span class="folder-badge" id="badge-group">0</span></div>
-      <div class="folder-tab" data-folder="channel">قنوات <span class="folder-badge" id="badge-channel">0</span></div>
-      <div class="folder-tab" data-folder="bot">بوتات</div>
+      <div class="folder-tab active" data-folder="all">الكل <span class="folder-badge" id="badge-all" style="display:none;">0</span></div>
+      <div class="folder-tab" data-folder="private">شخصية</div>
+      <div class="folder-tab" data-folder="group">مجموعات</div>
     </div>
 
     <div class="chat-list" id="chatList"></div>
@@ -1244,49 +1141,35 @@
         <button class="icon-btn mobile-back-btn" id="mobileBackBtn" onclick="event.stopPropagation(); requestAppBack();">➔</button>
         <div class="avatar sm" id="headerAvatar"></div>
         <div class="header-titles">
-          <div class="header-name" id="headerName"></div>
-          <div class="header-status" id="headerStatus"></div>
+          <div class="header-name" id="headerName">اختر محادثة</div>
+          <div class="header-status" id="headerStatus">لا توجد محادثة محددة</div>
         </div>
       </div>
       <div class="header-actions">
         <button class="icon-btn" id="toggleInChatSearch" title="بحث">🔍</button>
-        <button class="icon-btn" id="voiceCallBtn" title="مكالمة">📞</button>
         <button class="icon-btn" id="toggleInfoPanel" title="معلومات">ℹ️</button>
       </div>
     </header>
 
-    <!-- In-chat Search -->
     <div class="in-chat-search" id="inChatSearchBar">
       <input type="text" id="inChatSearchInput" placeholder="ابحث داخل هذه المحادثة..." />
       <button class="icon-btn" id="closeInChatSearch">✕</button>
     </div>
 
-    <!-- Pinned Message -->
     <div class="pinned-bar" id="pinnedBar">
-      <div class="pinned-content">
-        <div class="pinned-label">رسالة مثبتة 📌</div>
-        <div class="pinned-text" id="pinnedText"></div>
+      <div style="border-right: 3px solid var(--accent); padding-right: 10px; min-width: 0;">
+        <div style="font-size: 12px; font-weight: 700; color: var(--accent);">رسالة مثبتة 📌</div>
+        <div style="font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="pinnedText"></div>
       </div>
       <button class="icon-btn" title="إلغاء التثبيت" onclick="event.stopPropagation(); unpinCurrent();">✕</button>
     </div>
 
-    <!-- Messages Feed -->
     <div class="messages-area" id="messagesArea"></div>
 
-    <!-- Bot Quick Commands -->
-    <div class="bot-commands" id="botCommandsBar" style="display: none;">
-      <button class="bot-cmd-chip" onclick="sendQuickCommand('/start')">/start</button>
-      <button class="bot-cmd-chip" onclick="sendQuickCommand('/weather')">/weather الطقس</button>
-      <button class="bot-cmd-chip" onclick="sendQuickCommand('/currency')">/currency العملات</button>
-      <button class="bot-cmd-chip" onclick="sendQuickCommand('/quote')">/quote اقتباس</button>
-    </div>
-
-    <!-- Emoji Picker -->
     <div class="emoji-picker" id="emojiPicker">
       <div class="emoji-grid" id="emojiGrid"></div>
     </div>
 
-    <!-- Message Composer -->
     <div class="chat-input-wrapper" id="composerWrapper">
       <div class="reply-preview-bar" id="replyPreviewBar">
         <div style="border-right: 3px solid var(--accent); padding-right: 8px; min-width: 0;">
@@ -1305,10 +1188,6 @@
         </div>
         <button class="send-circle-btn" id="sendOrMicBtn" title="تسجيل صوتي">🎤</button>
       </div>
-
-      <button id="channelMuteFooterBtn" onclick="toggleMuteChat()" style="display:none; width:100%; height:46px; border-radius:23px; border:none; background:var(--bg-input); color:var(--accent); font-weight:700; font-size:15px; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
-        🔔 تفعيل الإشعارات
-      </button>
     </div>
   </main>
 
@@ -1320,16 +1199,12 @@
     </div>
     <div class="info-profile">
       <div class="avatar lg" id="infoAvatar" style="margin-bottom: 12px;"></div>
-      <div style="font-size: 18px; font-weight: 700;" id="infoName"></div>
-      <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;" id="infoSub"></div>
+      <div style="font-size: 18px; font-weight: 700;" id="infoName">-</div>
+      <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;" id="infoSub">-</div>
     </div>
     <div class="info-row">
-      <div class="info-row-val" id="infoBio">متاح على تيليجرام</div>
-      <div class="info-row-lbl">نبذة</div>
-    </div>
-    <div class="info-row">
-      <div class="info-row-val" id="infoUsername" style="color: var(--accent); direction: ltr; text-align: right;">@username</div>
-      <div class="info-row-lbl">اسم المستخدم</div>
+      <div class="info-row-val" id="infoEmail" style="color: var(--accent); direction: ltr; text-align: right;">-</div>
+      <div class="info-row-lbl">البريد الإلكتروني / المعرف</div>
     </div>
     <div class="info-row" style="display: flex; justify-content: space-between; align-items: center;">
       <div>
@@ -1366,126 +1241,118 @@
       <span id="modalTitle">نافذة</span>
       <button class="icon-btn" onclick="closeModal()">✕</button>
     </div>
-    <div id="modalBody" style="max-height: 420px; overflow-y: auto; padding: 10px;"></div>
+    <div id="modalBody" style="max-height: 420px; overflow-y: auto; padding: 12px;"></div>
   </div>
 </div>
 
 <script>
-  // ================= INITIAL DATA =================
   const EMOJIS = [
     '😀','😂','🥰','😍','😎','🤔','😭','😡','👍','👎','❤️','🔥','🎉','👏',
     '🙏','💯','✨','🚀','💡','📌','✅','❌','⚡','🌟','🤝','👀','🥳','😴',
     '🤯','🫡','🫶','💬','📱','💻','☕','🍕','🌍','🎵','🏆','🔒','📎','🎤'
   ];
 
-  const DISCOVERABLE_FRIENDS = [
-    { id: 'f_youssef', name: 'يوسف حسن', username: '@youssef_h', bio: 'مطور تطبيقات ومهتم بالذكاء الاصطناعي', color: '#4caf50', initials: 'ي', online: true },
-    { id: 'f_mariam', name: 'مريم سعيد', username: '@mariam_s', bio: 'كاتبة ومصممة جرافيك', color: '#ff7043', initials: 'م', online: true },
-    { id: 'f_khaled', name: 'خالد إبراهيم', username: '@khaled_ib', bio: 'مهندس شبكات وأمن معلومات', color: '#29b6f6', initials: 'خ', online: false },
-    { id: 'f_nour', name: 'نور الهدى', username: '@nour_alhuda', bio: 'باحثة تقنية وصانعة محتوى', color: '#ab47bc', initials: 'ن', online: true },
-    { id: 'f_mahmoud', name: 'محمود عادل', username: '@mahmoud_adel', bio: 'مصور فوتوغرافي ومونتير', color: '#ffa726', initials: 'م', online: false }
-  ];
+  // ================= AUTH STATE =================
+  let authMode = 'login'; // 'login' | 'signup'
+  let registeredAccounts = JSON.parse(localStorage.getItem('tg_accounts_v1')) || [];
+  let activeSessionUser = JSON.parse(localStorage.getItem('tg_session_user_v1')) || null;
 
-  const INITIAL_CHATS = [
-    {
-      id: 'saved',
-      name: 'الرسائل المحفوظة',
-      type: 'private',
-      color: '#3390ec',
-      initials: '🔖',
-      online: true,
-      status: 'سحابتك الشخصية',
-      bio: 'احفظ رسائلك وملفاتك وروابطك المهمة للوصول إليها من أي جهاز.',
-      username: '@saved_messages',
-      unread: 0,
-      muted: false,
-      pinnedMsgId: 'm_s1',
-      messages: [
-        { id: 'm_s1', sender: 'me', text: 'قائمة مهام الأسبوع:\n1. إنهاء تصميم الواجهة\n2. مراجعة قاعدة البيانات\n3. اجتماع الفريق الساعة 4 عصراً', time: '10:15 ص', status: 'read', reactions: { '📌': 1 } },
-        { id: 'm_s2', sender: 'me', text: 'https://telegram.org - رابط تيليجرام الرسمي', time: '10:18 ص', status: 'read', reactions: {} }
-      ]
-    },
-    {
-      id: 'c1',
-      name: 'سارة محمود',
-      type: 'private',
-      color: '#e17076',
-      initials: 'س',
-      online: true,
-      status: 'متصل الآن',
-      bio: 'مصممة واجهات مستخدم UI/UX 🎨',
-      username: '@sara_ux',
-      unread: 2,
-      muted: false,
-      pinnedMsgId: null,
-      messages: [
-        { id: 'm1', sender: 'them', text: 'أهلاً! أخبار المشروع إيه النهاردة؟', time: '02:10 م', reactions: {} },
-        { id: 'm2', sender: 'me', text: 'أهلاً يا سارة، شغالين على النسخة النهائية وهنبعتها النهاردة.', time: '02:12 م', status: 'read', reactions: { '👍': 1 } },
-        { id: 'm3', sender: 'them', type: 'voice', duration: '0:07', time: '02:14 م', reactions: {} },
-        { id: 'm4', sender: 'them', text: 'بعتلك رسالة صوتية فيها ملاحظات الألوان، اسمعها وقولي رأيك ✨', time: '02:15 م', reactions: {} }
-      ]
-    },
-    {
-      id: 'c2',
-      name: 'مجموعة المطورين العرب',
-      type: 'group',
-      color: '#65aadd',
-      initials: 'م',
-      online: false,
-      status: '1,248 عضو، 142 متصل',
-      bio: 'مجتمع لمناقشة البرمجة، تطوير الويب، والذكاء الاصطناعي.',
-      username: '@arab_devs',
-      unread: 5,
-      muted: false,
-      pinnedMsgId: 'mg1',
-      messages: [
-        { id: 'mg1', sender: 'them', senderName: 'كريم طارق', text: 'مرحباً بالجميع! يرجى الالتزام بقوانين المجموعة ومشاركة الأكواد بشكل منظم.', time: '09:00 ص', reactions: { '❤️': 14, '👍': 22 } },
-        { id: 'mg2', sender: 'them', senderName: 'عمر خالد', text: 'حد جرب التحديث الجديد لـ JavaScript؟ الأداء بقى أسرع بكتير!', time: '01:30 م', reactions: { '🔥': 4 } }
-      ]
-    },
-    {
-      id: 'c3',
-      name: 'أخبار التقنية والذكاء الاصطناعي',
-      type: 'channel',
-      verified: true,
-      readOnly: true,
-      color: '#7bc862',
-      initials: 'ت',
-      online: false,
-      status: '48.5K مشترك',
-      bio: 'أحدث أخبار التكنولوجيا والتطبيقات لحظة بلحظة.',
-      username: '@tech_news_ar',
-      unread: 1,
-      muted: true,
-      pinnedMsgId: null,
-      messages: [
-        { id: 'mc1', sender: 'them', text: '🚀 إطلاق تحديث جديد يضيف ميزات تفاعلية متقدمة للمحادثات الفورية وتحسين سرعة نقل الملفات الكبيرة حتى 4 جيجابايت.', time: '12:00 م', views: '14.2K', reactions: { '🔥': 312, '❤️': 189 } }
-      ]
-    },
-    {
-      id: 'c4',
-      name: 'المساعد الذكي Bot',
-      type: 'bot',
-      verified: true,
-      color: '#a695e7',
-      initials: '🤖',
-      online: true,
-      status: 'بوت ذكي',
-      bio: 'بوت تفاعلي يقدم حالة الطقس، أسعار العملات، واقتباسات ملهمة.',
-      username: '@smart_helper_bot',
-      unread: 0,
-      muted: false,
-      pinnedMsgId: null,
-      messages: [
-        { id: 'mb1', sender: 'them', text: 'أهلاً بك! أنا بوت تيليجرام الذكي 🤖\nاختر أحد الأوامر بالأسفل أو اكتب لي أي رسالة وسأرد عليك فوراً.', time: '11:00 ص', reactions: {} }
-      ]
+  function saveAccounts() {
+    localStorage.setItem('tg_accounts_v1', JSON.stringify(registeredAccounts));
+  }
+
+  function saveSessionUser() {
+    if (activeSessionUser) {
+      localStorage.setItem('tg_session_user_v1', JSON.stringify(activeSessionUser));
+    } else {
+      localStorage.removeItem('tg_session_user_v1');
     }
-  ];
+  }
 
-  // ================= STATE =================
-  let currentUser = JSON.parse(localStorage.getItem('tg_user_v1')) || null;
-  let chats = JSON.parse(localStorage.getItem('tg_app_chats_v3')) || INITIAL_CHATS;
-  let activeChatId = 'c1';
+  function setAuthMode(mode) {
+    authMode = mode;
+    const isSignup = mode === 'signup';
+    document.getElementById('tabLoginBtn').classList.toggle('active', !isSignup);
+    document.getElementById('tabSignupBtn').classList.toggle('active', isSignup);
+    document.getElementById('nameGroup').style.display = isSignup ? 'block' : 'none';
+    document.getElementById('authHeading').textContent = isSignup ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
+    document.getElementById('authSubtitle').textContent = isSignup
+      ? 'أنشئ حساباً جديداً باستخدام بريدك الإلكتروني وكلمة المرور'
+      : 'سجل دخولك ببريدك الإلكتروني وكلمة المرور';
+    document.getElementById('authSubmitBtn').textContent = isSignup ? 'إنشاء الحساب' : 'دخول';
+  }
+
+  document.getElementById('tabLoginBtn').onclick = () => setAuthMode('login');
+  document.getElementById('tabSignupBtn').onclick = () => setAuthMode('signup');
+
+  document.getElementById('authSubmitBtn').onclick = () => {
+    const nameVal = document.getElementById('authNameInput').value.trim();
+    const emailVal = document.getElementById('authEmailInput').value.trim().toLowerCase();
+    const passVal = document.getElementById('authPassInput').value;
+
+    if (!emailVal || !emailVal.includes('@')) {
+      showToast('من فضلك أدخل بريد إلكتروني صحيح');
+      return;
+    }
+    if (!passVal || passVal.length < 4) {
+      showToast('أدخل كلمة مرور (4 أحرف على الأقل)');
+      return;
+    }
+
+    if (authMode === 'signup') {
+      if (!nameVal) {
+        showToast('من فضلك أدخل الاسم');
+        return;
+      }
+      const exists = registeredAccounts.some(acc => acc.email === emailVal);
+      if (exists) {
+        showToast('هذا البريد الإلكتروني مسجل بالفعل');
+        return;
+      }
+      const newAcc = { name: nameVal, email: emailVal, password: passVal };
+      registeredAccounts.push(newAcc);
+      saveAccounts();
+      activeSessionUser = { name: newAcc.name, email: newAcc.email };
+      saveSessionUser();
+      enterApp();
+      showToast(`تم إنشاء الحساب بنجاح • مرحباً ${newAcc.name}`);
+    } else {
+      const matched = registeredAccounts.find(acc => acc.email === emailVal && acc.password === passVal);
+      if (!matched) {
+        showToast('البريد الإلكتروني أو كلمة المرور غير صحيحة، أو أنشئ حساباً جديداً');
+        return;
+      }
+      activeSessionUser = { name: matched.name, email: matched.email };
+      saveSessionUser();
+      enterApp();
+      showToast(`مرحباً بك ${matched.name}`);
+    }
+  };
+
+  function enterApp() {
+    document.getElementById('authScreen').classList.remove('open');
+    document.getElementById('appContainer').style.display = 'flex';
+    if (activeSessionUser) {
+      document.getElementById('drawerAvatar').textContent = activeSessionUser.name.charAt(0).toUpperCase();
+      document.getElementById('drawerUserName').textContent = activeSessionUser.name;
+      document.getElementById('drawerUserEmail').textContent = activeSessionUser.email;
+    }
+    loadUserChats();
+    renderChatList();
+    renderActiveChat();
+  }
+
+  function logoutToAuthScreen() {
+    activeSessionUser = null;
+    saveSessionUser();
+    document.getElementById('appContainer').style.display = 'none';
+    document.getElementById('authScreen').classList.add('open');
+    document.getElementById('authPassInput').value = '';
+  }
+
+  // ================= USER CHATS STATE (NO DEMO CHARACTERS) =================
+  let chats = [];
+  let activeChatId = null;
   let activeFolder = 'all';
   let replyTarget = null;
   let editingMsgId = null;
@@ -1496,62 +1363,23 @@
   let voiceInterval = null;
   let lastBackPressTime = 0;
 
+  function getStorageKey() {
+    const keyPart = activeSessionUser ? activeSessionUser.email : 'guest';
+    return `tg_real_chats_${keyPart}`;
+  }
+
+  function loadUserChats() {
+    chats = JSON.parse(localStorage.getItem(getStorageKey())) || [];
+    activeChatId = chats.length > 0 ? chats[0].id : null;
+  }
+
   function saveState() {
-    localStorage.setItem('tg_app_chats_v3', JSON.stringify(chats));
+    localStorage.setItem(getStorageKey(), JSON.stringify(chats));
   }
 
-  function saveUser() {
-    localStorage.setItem('tg_user_v1', JSON.stringify(currentUser));
-  }
-
-  // ================= LOGIN HANDLERS =================
-  function syncUserUI() {
-    if (!currentUser) return;
-    document.getElementById('drawerAvatar').textContent = currentUser.name.trim().charAt(0) || 'أ';
-    document.getElementById('drawerUserName').textContent = currentUser.name;
-    document.getElementById('drawerUserPhone').textContent = currentUser.phone;
-  }
-
-  function openLoginScreen() {
-    if (currentUser) {
-      document.getElementById('loginNameInput').value = currentUser.name || '';
-    }
-    document.getElementById('loginScreen').classList.add('open');
-  }
-
-  function closeLoginScreen() {
-    document.getElementById('loginScreen').classList.remove('open');
-  }
-
-  document.getElementById('loginSubmitBtn').onclick = () => {
-    const nameVal = document.getElementById('loginNameInput').value.trim();
-    const codeVal = document.getElementById('loginCountryCode').value;
-    const phoneVal = document.getElementById('loginPhoneInput').value.trim();
-
-    if (!nameVal) {
-      showToast('من فضلك أدخل اسمك أولاً');
-      return;
-    }
-    if (!phoneVal) {
-      showToast('من فضلك أدخل رقم الهاتف');
-      return;
-    }
-
-    currentUser = {
-      name: nameVal,
-      phone: `${codeVal} ${phoneVal}`
-    };
-    saveUser();
-    syncUserUI();
-    closeLoginScreen();
-    showToast(`أهلاً بك يا ${currentUser.name} 👋`);
-  };
-
-  // ================= MOBILE BACK BUTTON & NAVIGATION STACK =================
+  // ================= MOBILE BACK BUTTON PROTECTION =================
   function pushNavState(viewName) {
-    try {
-      history.pushState({ tgView: viewName, ts: Date.now() }, '');
-    } catch (e) {}
+    try { history.pushState({ tgView: viewName, ts: Date.now() }, ''); } catch (e) {}
   }
 
   try {
@@ -1565,31 +1393,26 @@
       closeContextMenu();
       return true;
     }
-
     const modal = document.getElementById('modalOverlay');
     if (modal.classList.contains('open')) {
       closeModal();
       return true;
     }
-
     const emojiPicker = document.getElementById('emojiPicker');
     if (emojiPicker.classList.contains('open')) {
       emojiPicker.classList.remove('open');
       return true;
     }
-
     const drawer = document.getElementById('navDrawer');
     if (drawer.classList.contains('open')) {
       closeDrawer();
       return true;
     }
-
     const infoPanel = document.getElementById('infoPanel');
     if (infoPanel.classList.contains('open')) {
       infoPanel.classList.remove('open');
       return true;
     }
-
     const inChatSearch = document.getElementById('inChatSearchBar');
     if (inChatSearch.classList.contains('open')) {
       inChatSearch.classList.remove('open');
@@ -1597,14 +1420,12 @@
       renderActiveChat();
       return true;
     }
-
     const chatMain = document.getElementById('chatMain');
     if (chatMain.classList.contains('mobile-open')) {
       chatMain.classList.remove('mobile-open');
       cancelReplyOrEdit();
       return true;
     }
-
     return false;
   }
 
@@ -1616,42 +1437,28 @@
 
   window.addEventListener('popstate', function () {
     const handled = handleBackStep();
-    try {
-      history.pushState({ tgView: 'guard' }, '');
-    } catch (e) {}
-
-    if (!handled) {
+    try { history.pushState({ tgView: 'guard' }, ''); } catch (e) {}
+    if (!handled && activeSessionUser) {
       const now = Date.now();
       if (now - lastBackPressTime > 2000) {
         lastBackPressTime = now;
-        showToast('أنت في الشاشة الرئيسية للمحادثات');
+        showToast('أنت في الشاشة الرئيسية');
       }
     }
   });
 
-  // ================= DOM ELEMENTS =================
+  // ================= DOM & RENDERING =================
   const chatListEl = document.getElementById('chatList');
   const messagesAreaEl = document.getElementById('messagesArea');
   const msgInputEl = document.getElementById('msgInput');
   const sendOrMicBtn = document.getElementById('sendOrMicBtn');
   const chatMainEl = document.getElementById('chatMain');
 
-  // ================= RENDER SIDEBAR =================
-  function updateFolderBadges() {
-    const counts = { all: 0, private: 0, group: 0, channel: 0 };
-    chats.forEach(c => {
-      if (c.unread > 0) {
-        counts.all += c.unread;
-        if (counts[c.type] !== undefined) counts[c.type] += c.unread;
-      }
-    });
-    ['all', 'private', 'group', 'channel'].forEach(k => {
-      const el = document.getElementById(`badge-${k}`);
-      if (el) {
-        el.textContent = counts[k];
-        el.style.display = counts[k] > 0 ? 'inline-block' : 'none';
-      }
-    });
+  function getRandomColor(seed) {
+    const palette = ['#3390ec', '#e17076', '#65aadd', '#7bc862', '#a695e7', '#ee7aae', '#ff7043', '#26a69a'];
+    let sum = 0;
+    for (let i = 0; i < seed.length; i++) sum += seed.charCodeAt(i);
+    return palette[sum % palette.length];
   }
 
   function renderChatList() {
@@ -1661,10 +1468,22 @@
     const filtered = chats.filter(c => {
       const matchFolder = activeFolder === 'all' || c.type === activeFolder;
       const matchQuery = !query || c.name.toLowerCase().includes(query) ||
-        (c.username && c.username.toLowerCase().includes(query)) ||
+        (c.email && c.email.toLowerCase().includes(query)) ||
         c.messages.some(m => m.text && m.text.toLowerCase().includes(query));
       return matchFolder && matchQuery;
     });
+
+    if (filtered.length === 0) {
+      chatListEl.innerHTML = `
+        <div class="empty-state-box">
+          <div style="font-size: 38px; margin-bottom: 10px;">💬</div>
+          <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 6px; color: var(--text-primary);">لا توجد محادثات بعد</div>
+          <div style="font-size: 12.5px; margin-bottom: 14px;">ابحث عن صديق بالبريد الإلكتروني أو أنشئ محادثة جديدة للبدء</div>
+          <button class="primary-btn" style="width: auto; padding: 0 18px; height: 38px; font-size: 13px;" onclick="openFindFriendsModal()">➕ إضافة صديق / محادثة</button>
+        </div>
+      `;
+      return;
+    }
 
     filtered.forEach(chat => {
       const lastMsg = chat.messages[chat.messages.length - 1];
@@ -1673,10 +1492,7 @@
         if (lastMsg.type === 'voice') previewText = `🎤 رسالة صوتية (${lastMsg.duration})`;
         else if (lastMsg.type === 'file') previewText = `📎 ${lastMsg.fileName}`;
         else if (lastMsg.type === 'notify') previewText = `📣 إشعار: ${lastMsg.text}`;
-        else {
-          const prefix = lastMsg.sender === 'me' ? 'أنت: ' : (lastMsg.senderName ? `${lastMsg.senderName}: ` : '');
-          previewText = prefix + lastMsg.text;
-        }
+        else previewText = (lastMsg.sender === 'me' ? 'أنت: ' : '') + lastMsg.text;
       }
 
       const item = document.createElement('div');
@@ -1684,125 +1500,102 @@
       item.onclick = () => selectChatById(chat.id, true);
 
       item.innerHTML = `
-        <div class="avatar" style="background: ${chat.color}">
-          ${chat.initials}
-          ${chat.online ? '<span class="online-dot"></span>' : ''}
-        </div>
+        <div class="avatar" style="background: ${chat.color}">${chat.initials}</div>
         <div class="chat-meta">
           <div class="chat-top-row">
-            <div class="chat-title">
-              <span>${chat.name}</span>
-              ${chat.verified ? '<span class="verified-badge">✔</span>' : ''}
-              ${chat.muted ? '<span style="font-size:12px; opacity:0.7;">🔇</span>' : ''}
-            </div>
-            <div class="chat-time">
-              ${lastMsg && lastMsg.sender === 'me' ? '<span style="font-weight:700;">✓✓</span>' : ''}
-              <span>${lastMsg ? lastMsg.time : ''}</span>
-            </div>
+            <div class="chat-title">${escapeHtml(chat.name)}</div>
+            <div class="chat-time">${lastMsg ? lastMsg.time : ''}</div>
           </div>
           <div class="chat-bottom-row">
             <div class="chat-preview">${escapeHtml(previewText)}</div>
-            ${chat.unread > 0 ? `<span class="unread-badge ${chat.muted ? 'muted' : ''}">${chat.unread}</span>` : ''}
+            ${chat.unread > 0 ? `<span class="unread-badge">${chat.unread}</span>` : ''}
           </div>
         </div>
       `;
       chatListEl.appendChild(item);
     });
-
-    updateFolderBadges();
   }
 
-  // ================= FIND FRIENDS MODAL =================
+  // ================= FIND / ADD FRIENDS BY EMAIL =================
   function openFindFriendsModal() {
-    document.getElementById('modalTitle').textContent = 'بحث عن أصدقاء';
+    document.getElementById('modalTitle').textContent = 'بحث وإضافة صديق';
     const body = document.getElementById('modalBody');
+
+    const knownContacts = registeredAccounts.filter(acc => !activeSessionUser || acc.email !== activeSessionUser.email);
+
     body.innerHTML = `
-      <input type="text" id="friendSearchBox" placeholder="ابحث بالاسم أو @username..." style="width:100%; height:40px; border-radius:12px; border:1px solid var(--border); background:var(--bg-hover); color:var(--text-primary); padding:0 12px; margin-bottom:10px; outline:none;" />
-      <div id="friendSearchResults"></div>
+      <div style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 8px;">إضافة محادثة جديدة بالاسم والبريد الإلكتروني:</div>
+      <input type="text" id="newFriendName" placeholder="اسم الصديق" style="width:100%; height:40px; border-radius:10px; border:1px solid var(--border); background:var(--bg-hover); color:var(--text-primary); padding:0 12px; margin-bottom:8px; outline:none;" />
+      <input type="email" id="newFriendEmail" placeholder="friend@example.com" style="width:100%; height:40px; border-radius:10px; border:1px solid var(--border); background:var(--bg-hover); color:var(--text-primary); padding:0 12px; margin-bottom:10px; outline:none; direction:ltr; text-align:left;" />
+      <button id="addFriendSubmitBtn" class="primary-btn" style="margin-top:0; height:40px; font-size:14px;">بدء المحادثة</button>
+
+      ${knownContacts.length > 0 ? `
+        <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);">
+          <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 8px;">حسابات مسجلة على الجهاز:</div>
+          ${knownContacts.map(acc => `
+            <div class="chat-item" onclick="quickStartFriendChat('${escapeHtml(acc.name)}', '${escapeHtml(acc.email)}')">
+              <div class="avatar sm" style="background:${getRandomColor(acc.email)}">${acc.name.charAt(0).toUpperCase()}</div>
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:700; font-size:13.5px;">${escapeHtml(acc.name)}</div>
+                <div style="font-size:12px; color:var(--text-secondary); direction:ltr; text-align:right;">${escapeHtml(acc.email)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
     `;
 
-    const renderFriendsList = (q = '') => {
-      const term = q.trim().toLowerCase();
-      const resEl = document.getElementById('friendSearchResults');
-      resEl.innerHTML = '';
-
-      const matches = DISCOVERABLE_FRIENDS.filter(f =>
-        !term || f.name.toLowerCase().includes(term) || f.username.toLowerCase().includes(term)
-      );
-
-      if (matches.length === 0) {
-        resEl.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-secondary); font-size:13.5px;">لا يوجد أصدقاء مطابقون للبحث</div>`;
+    document.getElementById('addFriendSubmitBtn').onclick = () => {
+      const fName = document.getElementById('newFriendName').value.trim();
+      const fEmail = document.getElementById('newFriendEmail').value.trim().toLowerCase();
+      if (!fName || !fEmail) {
+        showToast('أدخل اسم الصديق وبريده الإلكتروني');
         return;
       }
-
-      matches.forEach(friend => {
-        const alreadyInChats = chats.some(c => c.id === friend.id || c.username === friend.username);
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px; border-radius:12px;';
-        row.innerHTML = `
-          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <div class="avatar sm" style="background:${friend.color}">${friend.initials}</div>
-            <div style="min-width:0;">
-              <div style="font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${friend.name}</div>
-              <div style="font-size:12px; color:var(--accent); direction:ltr; text-align:right;">${friend.username}</div>
-            </div>
-          </div>
-          <button style="padding:6px 12px; border-radius:10px; border:none; background:var(--accent); color:#fff; font-weight:700; font-size:12.5px; cursor:pointer; flex-shrink:0;">
-            ${alreadyInChats ? 'فتح' : 'إضافة'}
-          </button>
-        `;
-        row.querySelector('button').onclick = () => {
-          let existing = chats.find(c => c.id === friend.id || c.username === friend.username);
-          if (!existing) {
-            existing = {
-              id: friend.id,
-              name: friend.name,
-              type: 'private',
-              color: friend.color,
-              initials: friend.initials,
-              online: friend.online,
-              status: friend.online ? 'متصل الآن' : 'غير متصل',
-              bio: friend.bio,
-              username: friend.username,
-              unread: 0,
-              muted: false,
-              pinnedMsgId: null,
-              messages: [
-                { id: 'm_init_' + Date.now(), sender: 'them', text: `أهلاً بك! تم إضافتي كصديق 👋`, time: getCurrentTimeStr(), reactions: {} }
-              ]
-            };
-            chats.unshift(existing);
-            saveState();
-          }
-          closeModal();
-          selectChatById(existing.id, true);
-          showToast(`تم فتح محادثة ${friend.name}`);
-        };
-        resEl.appendChild(row);
-      });
+      quickStartFriendChat(fName, fEmail);
     };
 
-    renderFriendsList('');
-    document.getElementById('friendSearchBox').oninput = (e) => renderFriendsList(e.target.value);
     document.getElementById('modalOverlay').classList.add('open');
     pushNavState('modal');
   }
 
-  // ================= SEND NOTIFICATION TO FRIENDS MODAL =================
+  function quickStartFriendChat(name, email) {
+    let existing = chats.find(c => c.email === email);
+    if (!existing) {
+      existing = {
+        id: 'chat_' + Date.now(),
+        name,
+        email,
+        type: 'private',
+        color: getRandomColor(email),
+        initials: name.charAt(0).toUpperCase(),
+        status: email,
+        unread: 0,
+        muted: false,
+        pinnedMsgId: null,
+        messages: []
+      };
+      chats.unshift(existing);
+      saveState();
+    }
+    closeModal();
+    selectChatById(existing.id, true);
+  }
+
+  // ================= SEND NOTIFICATION TO FRIENDS =================
   function openNotifyFriendsModal() {
+    const privateChats = chats.filter(c => c.type === 'private');
+    if (privateChats.length === 0) {
+      showToast('أضف صديقاً أولاً لإرسال إشعار');
+      return;
+    }
+
     document.getElementById('modalTitle').textContent = '📣 إرسال رسالة إشعار للأصدقاء';
     const body = document.getElementById('modalBody');
-
-    const privateChats = chats.filter(c => c.type === 'private' && c.id !== 'saved');
-
     body.innerHTML = `
-      <div style="font-size:13px; color:var(--text-secondary); margin-bottom:8px;">اكتب نص الإشعار الذي سيصل لأصدقائك:</div>
-      <textarea id="notifyMsgInput" rows="3" placeholder="مثال: أنا متاح الآن، من يريد اللعب أو الدردشة؟" style="width:100%; border-radius:12px; border:1px solid var(--border); background:var(--bg-hover); color:var(--text-primary); padding:10px; font-size:14px; outline:none; resize:none; margin-bottom:10px;"></textarea>
-      <div style="font-size:12.5px; font-weight:700; margin-bottom:6px;">المستلمون (${privateChats.length} صديق):</div>
-      <div style="max-height:110px; overflow-y:auto; margin-bottom:12px; padding:6px; background:var(--bg-hover); border-radius:10px; font-size:13px;">
-        ${privateChats.map(c => `<div style="padding:2px 0;">• ${escapeHtml(c.name)}</div>`).join('')}
-      </div>
-      <button id="sendNotifyConfirmBtn" class="primary-btn" style="margin-top:0;">إرسال الإشعار الآن 🔔</button>
+      <div style="font-size:13px; color:var(--text-secondary); margin-bottom:8px;">اكتب نص الإشعار لإرساله إلى أصدقائك (${privateChats.length}):</div>
+      <textarea id="notifyMsgInput" rows="3" placeholder="اكتب رسالتك هنا..." style="width:100%; border-radius:12px; border:1px solid var(--border); background:var(--bg-hover); color:var(--text-primary); padding:10px; font-size:14px; outline:none; resize:none; margin-bottom:10px;"></textarea>
+      <button id="sendNotifyConfirmBtn" class="primary-btn" style="margin-top:0;">إرسال الإشعار 🔔</button>
     `;
 
     document.getElementById('sendNotifyConfirmBtn').onclick = () => {
@@ -1811,43 +1604,39 @@
         showToast('اكتب نص الإشعار أولاً');
         return;
       }
-
-      const senderLabel = currentUser ? currentUser.name : 'أنت';
+      const senderName = activeSessionUser ? activeSessionUser.name : 'مستخدم';
       privateChats.forEach(c => {
         c.messages.push({
           id: 'n_' + Date.now() + '_' + c.id,
           sender: 'me',
           type: 'notify',
-          text: `🔔 إشعار من ${senderLabel}: ${txt}`,
+          text: `🔔 إشعار من ${senderName}: ${txt}`,
           time: getCurrentTimeStr(),
           status: 'read',
           reactions: {}
         });
       });
-
       saveState();
       closeModal();
       renderChatList();
       renderActiveChat();
-      showToast(`تم إرسال الإشعار إلى ${privateChats.length} من الأصدقاء 🔔`);
+      showToast('تم إرسال الإشعار للأصدقاء 🔔');
     };
 
     document.getElementById('modalOverlay').classList.add('open');
     pushNavState('modal');
   }
 
-  // ================= RENDER ACTIVE CHAT =================
+  // ================= ACTIVE CHAT & MESSAGES =================
   function selectChatById(id, openMobile = false) {
     activeChatId = id;
     const chat = chats.find(c => c.id === id);
     if (!chat) return;
-
     chat.unread = 0;
     cancelReplyOrEdit();
     saveState();
     renderChatList();
     renderActiveChat();
-
     if (openMobile) {
       if (!chatMainEl.classList.contains('mobile-open')) {
         pushNavState('chat');
@@ -1858,23 +1647,38 @@
 
   function renderActiveChat(searchFilter = '') {
     const chat = chats.find(c => c.id === activeChatId);
-    if (!chat) return;
+    const composer = document.getElementById('composerWrapper');
 
+    if (!chat) {
+      document.getElementById('headerAvatar').style.background = '#9e9e9e';
+      document.getElementById('headerAvatar').textContent = '💬';
+      document.getElementById('headerName').textContent = 'تيليجرام';
+      document.getElementById('headerStatus').textContent = 'اختر محادثة أو أضف صديقاً للبدء';
+      document.getElementById('pinnedBar').classList.remove('visible');
+      composer.style.display = 'none';
+      messagesAreaEl.innerHTML = `
+        <div class="empty-state-box">
+          <div style="font-size: 42px; margin-bottom: 10px;">✈️</div>
+          <div style="font-weight: 700; font-size: 15px; margin-bottom: 6px;">ابدأ محادثتك الأولى</div>
+          <div style="font-size: 13px;">اضغط على زر ➕ لإضافة صديق أو إنشاء محادثة</div>
+        </div>
+      `;
+      return;
+    }
+
+    composer.style.display = 'flex';
     const hAvatar = document.getElementById('headerAvatar');
     hAvatar.style.background = chat.color;
     hAvatar.textContent = chat.initials;
-    document.getElementById('headerName').innerHTML = `${chat.name} ${chat.verified ? '<span style="color:var(--accent)">✔</span>' : ''}`;
-    const hStatus = document.getElementById('headerStatus');
-    hStatus.textContent = chat.status;
-    hStatus.className = `header-status ${chat.online ? 'online' : ''}`;
+    document.getElementById('headerName').textContent = chat.name;
+    document.getElementById('headerStatus').textContent = chat.status || chat.email || '';
 
     const iAvatar = document.getElementById('infoAvatar');
     iAvatar.style.background = chat.color;
     iAvatar.textContent = chat.initials;
     document.getElementById('infoName').textContent = chat.name;
-    document.getElementById('infoSub').textContent = chat.status;
-    document.getElementById('infoBio').textContent = chat.bio;
-    document.getElementById('infoUsername').textContent = chat.username;
+    document.getElementById('infoSub').textContent = chat.type === 'group' ? 'مجموعة' : 'محادثة شخصية';
+    document.getElementById('infoEmail').textContent = chat.email || '-';
     document.getElementById('muteStatusLbl').textContent = chat.muted ? 'مكتومة' : 'مفعلة';
     document.getElementById('toggleMuteBtn').textContent = chat.muted ? '🔕' : '🔔';
 
@@ -1893,19 +1697,6 @@
       }
     } else {
       pinnedBar.classList.remove('visible');
-    }
-
-    document.getElementById('botCommandsBar').style.display = chat.type === 'bot' ? 'flex' : 'none';
-
-    const normalInputBox = document.getElementById('normalInputBox');
-    const channelMuteFooterBtn = document.getElementById('channelMuteFooterBtn');
-    if (chat.readOnly) {
-      normalInputBox.style.display = 'none';
-      channelMuteFooterBtn.style.display = 'block';
-      channelMuteFooterBtn.textContent = chat.muted ? '🔔 تفعيل الإشعارات' : '🔕 كتم القناة';
-    } else {
-      normalInputBox.style.display = 'flex';
-      channelMuteFooterBtn.style.display = 'none';
     }
 
     messagesAreaEl.innerHTML = `<div class="date-divider">اليوم</div>`;
@@ -1946,14 +1737,11 @@
       if (msg.forwardedFrom) {
         bodyHtml += `<div class="forwarded-tag">↪️ مُعاد توجيهها من ${escapeHtml(msg.forwardedFrom)}</div>`;
       }
-      if (msg.sender !== 'me' && msg.senderName && chat.type === 'group') {
-        bodyHtml += `<div class="msg-sender-name">${escapeHtml(msg.senderName)}</div>`;
-      }
       if (msg.replyTo) {
         bodyHtml += `
           <div class="reply-quote">
-            <div class="reply-quote-author">${escapeHtml(msg.replyTo.author)}</div>
-            <div class="reply-quote-text">${escapeHtml(msg.replyTo.text)}</div>
+            <div style="font-weight:700; color:var(--accent);">${escapeHtml(msg.replyTo.author)}</div>
+            <div style="opacity:0.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:230px;">${escapeHtml(msg.replyTo.text)}</div>
           </div>
         `;
       }
@@ -1976,7 +1764,7 @@
             <div style="width:40px; height:40px; border-radius:10px; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px;">📄</div>
             <div>
               <div style="font-weight:700; font-size:14px;">${escapeHtml(msg.fileName)}</div>
-              <div style="font-size:12px; opacity:0.75;">${msg.fileSize || '1.4 MB'}</div>
+              <div style="font-size:12px; opacity:0.75;">${msg.fileSize || ''}</div>
             </div>
           </div>
         `;
@@ -1995,7 +1783,6 @@
 
       bodyHtml += `
         <div class="msg-footer">
-          ${msg.views ? `<span>👁️ ${msg.views}</span>` : ''}
           ${msg.edited ? `<span>معدّلة</span>` : ''}
           <span>${msg.time}</span>
           ${msg.sender === 'me' ? `<span class="msg-checks">${msg.status === 'read' ? '✓✓' : '✓'}</span>` : ''}
@@ -2009,7 +1796,6 @@
     messagesAreaEl.scrollTop = messagesAreaEl.scrollHeight;
   }
 
-  // ================= SENDING & INTERACTIONS =================
   function getCurrentTimeStr() {
     const now = new Date();
     let h = now.getHours();
@@ -2022,9 +1808,8 @@
   function sendMessage() {
     const text = msgInputEl.value.trim();
     if (!text) return;
-
     const chat = chats.find(c => c.id === activeChatId);
-    if (!chat || chat.readOnly) return;
+    if (!chat) return;
 
     if (editingMsgId) {
       const target = chat.messages.find(m => m.id === editingMsgId);
@@ -2062,89 +1847,24 @@
       newMsg.status = 'read';
       saveState();
       renderActiveChat();
-    }, 700);
-
-    if (chat.id !== 'saved' && !chat.readOnly) {
-      triggerAutoReply(chat, text);
-    }
-  }
-
-  function triggerAutoReply(chat, userText) {
-    const statusEl = document.getElementById('headerStatus');
-    setTimeout(() => {
-      if (activeChatId === chat.id) {
-        statusEl.textContent = 'يكتب الآن...';
-        statusEl.className = 'header-status online';
-      }
     }, 600);
-
-    setTimeout(() => {
-      let replyText = '';
-      if (chat.type === 'bot') {
-        if (userText.startsWith('/weather')) {
-          replyText = '☀️ حالة الطقس اليوم:\nالقاهرة: 27°C صافي ومشمس\nالرياح: 14 كم/ساعة';
-        } else if (userText.startsWith('/currency')) {
-          replyText = '💱 أسعار العملات التقريبية:\n1 دولار أمريكي = 49.50 جنيه\n1 يورو = 53.20 جنيه';
-        } else if (userText.startsWith('/quote')) {
-          replyText = '💡 "الطريقة الوحيدة لإنجاز عمل عظيم هي أن تحب ما تفعله."';
-        } else if (userText.startsWith('/start')) {
-          replyText = 'أهلاً بك مجدداً! اختر أمراً من القائمة بالأسفل للتجربة 🚀';
-        } else {
-          replyText = `تم استلام رسالتك: "${userText}" ✅`;
-        }
-      } else if (chat.type === 'group') {
-        replyText = 'فكرة ممتازة! 👍';
-      } else {
-        const replies = [
-          'تمام جداً، وصلت الفكرة 👌',
-          'جميل أوي! خلينا نكمل على كده 🔥',
-          'تسلم، هراجع التفاصيل وأرد عليك حالاً.',
-          'ممتاز! ده بالظبط اللي كنا محتاجينه ✨'
-        ];
-        replyText = replies[Math.floor(Math.random() * replies.length)];
-      }
-
-      chat.messages.push({
-        id: 'm_' + Date.now(),
-        sender: 'them',
-        senderName: chat.type === 'group' ? 'كريم طارق' : undefined,
-        text: replyText,
-        time: getCurrentTimeStr(),
-        reactions: {}
-      });
-
-      if (activeChatId !== chat.id) {
-        chat.unread = (chat.unread || 0) + 1;
-      }
-
-      saveState();
-      renderChatList();
-      if (activeChatId === chat.id) {
-        renderActiveChat();
-      }
-    }, 1500);
   }
 
-  function sendQuickCommand(cmd) {
-    msgInputEl.value = cmd;
-    sendMessage();
-  }
-
-  // ================= VOICE RECORDING & PLAYBACK =================
   function toggleRecording() {
+    const chat = chats.find(c => c.id === activeChatId);
+    if (!chat) return;
     if (!isRecording) {
       isRecording = true;
       recordSeconds = 0;
       sendOrMicBtn.classList.add('recording');
       sendOrMicBtn.textContent = '⏹';
       msgInputEl.disabled = true;
-      msgInputEl.value = '🔴 جاري التسجيل الصوتي... 0:00';
-
+      msgInputEl.value = '🔴 جاري التسجيل... 0:00';
       recordTimer = setInterval(() => {
         recordSeconds++;
         const s = String(recordSeconds % 60).padStart(2, '0');
         const m = Math.floor(recordSeconds / 60);
-        msgInputEl.value = `🔴 جاري التسجيل الصوتي... ${m}:${s}`;
+        msgInputEl.value = `🔴 جاري التسجيل... ${m}:${s}`;
       }, 1000);
     } else {
       clearInterval(recordTimer);
@@ -2153,66 +1873,52 @@
       msgInputEl.disabled = false;
       msgInputEl.value = '';
       updateSendButtonState();
-
       const dur = Math.max(1, recordSeconds);
       const s = String(dur % 60).padStart(2, '0');
       const m = Math.floor(dur / 60);
-
-      const chat = chats.find(c => c.id === activeChatId);
-      if (chat) {
-        chat.messages.push({
-          id: 'm_' + Date.now(),
-          sender: 'me',
-          type: 'voice',
-          duration: `${m}:${s}`,
-          time: getCurrentTimeStr(),
-          status: 'read',
-          reactions: {}
-        });
-        saveState();
-        renderChatList();
-        renderActiveChat();
-      }
+      chat.messages.push({
+        id: 'm_' + Date.now(),
+        sender: 'me',
+        type: 'voice',
+        duration: `${m}:${s}`,
+        time: getCurrentTimeStr(),
+        status: 'read',
+        reactions: {}
+      });
+      saveState();
+      renderChatList();
+      renderActiveChat();
     }
   }
 
   function playVoice(msgId) {
     if (voiceInterval) clearInterval(voiceInterval);
     document.querySelectorAll('.voice-bar').forEach(b => b.classList.remove('played'));
-
     const barsContainer = document.getElementById(`bars-${msgId}`);
     if (!barsContainer) return;
     const bars = barsContainer.querySelectorAll('.voice-bar');
     let idx = 0;
-
     voiceInterval = setInterval(() => {
       if (idx < bars.length) {
         bars[idx].classList.add('played');
         idx++;
       } else {
         clearInterval(voiceInterval);
-        setTimeout(() => {
-          bars.forEach(b => b.classList.remove('played'));
-        }, 400);
+        setTimeout(() => bars.forEach(b => b.classList.remove('played')), 400);
       }
     }, 160);
   }
 
-  // ================= CONTEXT MENU ACTIONS =================
   function openContextMenu(x, y, msgId) {
     contextMsgId = msgId;
     const menu = document.getElementById('msgContextMenu');
     const chat = chats.find(c => c.id === activeChatId);
     const msg = chat.messages.find(m => m.id === msgId);
-
     document.getElementById('ctxEditBtn').style.display = (msg && msg.sender === 'me' && !msg.type) ? 'flex' : 'none';
-
     menu.style.display = 'block';
     const rect = menu.getBoundingClientRect();
-    const posX = Math.min(x, window.innerWidth - rect.width - 12);
-    const posY = Math.min(y, window.innerHeight - rect.height - 12);
-    menu.style.left = `${Math.max(10, posX)}px`;
-    menu.style.top = `${Math.max(10, posY)}px`;
+    menu.style.left = `${Math.max(10, Math.min(x, window.innerWidth - rect.width - 12))}px`;
+    menu.style.top = `${Math.max(10, Math.min(y, window.innerHeight - rect.height - 12))}px`;
     menu.classList.add('open');
     pushNavState('ctx');
   }
@@ -2244,8 +1950,8 @@
     if (!msg) return;
     editingMsgId = null;
     replyTarget = {
-      author: msg.sender === 'me' ? 'أنت' : (msg.senderName || chat.name),
-      text: msg.text || 'رسالة صوتية / ملف'
+      author: msg.sender === 'me' ? (activeSessionUser ? activeSessionUser.name : 'أنت') : chat.name,
+      text: msg.text || 'رسالة وسائط'
     };
     document.getElementById('replyPreviewBar').classList.add('visible');
     document.getElementById('replyPreviewTitle').textContent = `الرد على ${replyTarget.author}`;
@@ -2280,7 +1986,7 @@
     const msg = chat.messages.find(m => m.id === contextMsgId);
     if (msg && msg.text) {
       navigator.clipboard.writeText(msg.text);
-      showToast('تم نسخ النص إلى الحافظة 📋');
+      showToast('تم نسخ النص 📋');
     }
     closeContextMenu();
   }
@@ -2316,17 +2022,20 @@
     closeContextMenu();
     if (!msg) return;
 
+    const others = chats.filter(c => c.id !== activeChatId);
+    if (others.length === 0) {
+      showToast('لا توجد محادثات أخرى لإعادة التوجيه إليها');
+      return;
+    }
+
     document.getElementById('modalTitle').textContent = 'إعادة توجيه إلى...';
     const body = document.getElementById('modalBody');
     body.innerHTML = '';
 
-    chats.filter(c => !c.readOnly).forEach(targetChat => {
+    others.forEach(targetChat => {
       const row = document.createElement('div');
       row.className = 'chat-item';
-      row.innerHTML = `
-        <div class="avatar sm" style="background:${targetChat.color}">${targetChat.initials}</div>
-        <div style="font-weight:700;">${targetChat.name}</div>
-      `;
+      row.innerHTML = `<div class="avatar sm" style="background:${targetChat.color}">${targetChat.initials}</div><div style="font-weight:700;">${escapeHtml(targetChat.name)}</div>`;
       row.onclick = () => {
         targetChat.messages.push({
           id: 'm_' + Date.now(),
@@ -2343,7 +2052,7 @@
         saveState();
         closeModal();
         selectChatById(targetChat.id, true);
-        showToast(`تمت إعادة التوجيه إلى ${targetChat.name}`);
+        showToast(`تم التوجيه إلى ${targetChat.name}`);
       };
       body.appendChild(row);
     });
@@ -2352,15 +2061,12 @@
     pushNavState('modal');
   }
 
-  // ================= NEW GROUP MODAL =================
-  function openNewChatModal() {
-    document.getElementById('modalTitle').textContent = 'إنشاء مجموعة جديدة';
+  function openNewGroupModal() {
+    document.getElementById('modalTitle').textContent = 'إنشاء مجموعة';
     const body = document.getElementById('modalBody');
     body.innerHTML = `
-      <div>
-        <input id="newGroupNameInput" type="text" placeholder="اسم المجموعة..." style="width:100%; height:42px; border-radius:10px; border:1px solid var(--border); padding:0 12px; background:var(--bg-hover); color:var(--text-primary); margin-bottom:12px; outline:none;" />
-        <button onclick="createNewGroup()" class="primary-btn" style="margin-top:0;">إنشاء المجموعة</button>
-      </div>
+      <input id="newGroupNameInput" type="text" placeholder="اسم المجموعة..." style="width:100%; height:42px; border-radius:10px; border:1px solid var(--border); padding:0 12px; background:var(--bg-hover); color:var(--text-primary); margin-bottom:12px; outline:none;" />
+      <button onclick="createNewGroup()" class="primary-btn" style="margin-top:0;">إنشاء المجموعة</button>
     `;
     document.getElementById('modalOverlay').classList.add('open');
     pushNavState('modal');
@@ -2373,18 +2079,13 @@
       id: 'g_' + Date.now(),
       name,
       type: 'group',
-      color: '#3390ec',
-      initials: name[0],
-      online: true,
-      status: '3 أعضاء، 2 متصل',
-      bio: 'مجموعة جديدة على تيليجرام',
-      username: '@new_group',
+      color: getRandomColor(name),
+      initials: name.charAt(0).toUpperCase(),
+      status: 'مجموعة',
       unread: 0,
       muted: false,
       pinnedMsgId: null,
-      messages: [
-        { id: 'mg_init_' + Date.now(), sender: 'me', text: `تم إنشاء مجموعة "${name}" 🎉`, time: getCurrentTimeStr(), status: 'read', reactions: {} }
-      ]
+      messages: []
     };
     chats.unshift(newChat);
     saveState();
@@ -2396,10 +2097,9 @@
     document.getElementById('modalOverlay').classList.remove('open');
   }
 
-  // ================= HELPERS & EVENTS =================
   function escapeHtml(str) {
     if (!str) return '';
-    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   }
 
   function formatMessageText(text) {
@@ -2432,7 +2132,6 @@
     if (!chat) return;
     chat.muted = !chat.muted;
     saveState();
-    renderChatList();
     renderActiveChat();
   }
 
@@ -2444,7 +2143,7 @@
     t.textContent = msg;
     Object.assign(t.style, {
       position: 'fixed', bottom: '76px', left: '50%', transform: 'translateX(-50%)',
-      background: 'rgba(0,0,0,0.84)', color: '#fff', padding: '8px 18px',
+      background: 'rgba(0,0,0,0.85)', color: '#fff', padding: '8px 18px',
       borderRadius: '20px', fontSize: '13.5px', zIndex: 999, whiteSpace: 'nowrap'
     });
     document.body.appendChild(t);
@@ -2465,7 +2164,6 @@
 
   document.getElementById('quickFindFriendBtn').onclick = openFindFriendsModal;
   document.getElementById('quickNotifyBtn').onclick = openNotifyFriendsModal;
-
   document.getElementById('chatSearchInput').oninput = renderChatList;
 
   document.querySelectorAll('.folder-tab').forEach(tab => {
@@ -2491,11 +2189,8 @@
   });
 
   sendOrMicBtn.onclick = () => {
-    if (msgInputEl.value.trim().length > 0 && !isRecording) {
-      sendMessage();
-    } else {
-      toggleRecording();
-    }
+    if (msgInputEl.value.trim().length > 0 && !isRecording) sendMessage();
+    else toggleRecording();
   };
 
   const emojiGrid = document.getElementById('emojiGrid');
@@ -2523,6 +2218,7 @@
     const file = e.target.files[0];
     if (!file) return;
     const chat = chats.find(c => c.id === activeChatId);
+    if (!chat) return;
     const sizeKB = Math.max(1, Math.round(file.size / 1024));
     chat.messages.push({
       id: 'm_' + Date.now(),
@@ -2541,8 +2237,8 @@
   };
 
   function openInfoPanel() {
-    const panel = document.getElementById('infoPanel');
-    panel.classList.add('open');
+    if (!chats.find(c => c.id === activeChatId)) return;
+    document.getElementById('infoPanel').classList.add('open');
     pushNavState('info');
   }
   document.getElementById('toggleInfoPanel').onclick = openInfoPanel;
@@ -2552,6 +2248,7 @@
   document.getElementById('cancelReplyBtn').onclick = cancelReplyOrEdit;
 
   document.getElementById('toggleInChatSearch').onclick = () => {
+    if (!chats.find(c => c.id === activeChatId)) return;
     const bar = document.getElementById('inChatSearchBar');
     bar.classList.toggle('open');
     if (bar.classList.contains('open')) {
@@ -2569,11 +2266,6 @@
   };
   document.getElementById('inChatSearchInput').oninput = (e) => renderActiveChat(e.target.value);
 
-  document.getElementById('voiceCallBtn').onclick = () => {
-    const chat = chats.find(c => c.id === activeChatId);
-    showToast(`📞 جاري الاتصال بـ ${chat.name}...`);
-  };
-
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#msgContextMenu')) closeContextMenu();
     if (!e.target.closest('#emojiPicker') && !e.target.closest('#emojiBtn')) {
@@ -2581,14 +2273,13 @@
     }
   });
 
-  // Boot
-  if (!currentUser) {
-    openLoginScreen();
+  // Boot: يبدأ من شاشة تسجيل الدخول / إنشاء الحساب الخارجية
+  if (activeSessionUser) {
+    enterApp();
   } else {
-    syncUserUI();
+    document.getElementById('authScreen').classList.add('open');
+    document.getElementById('appContainer').style.display = 'none';
   }
-  renderChatList();
-  selectChatById(activeChatId, false);
 </script>
 </body>
 </html>
