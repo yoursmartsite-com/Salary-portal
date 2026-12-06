@@ -70,7 +70,7 @@
         "$chatId": {
           "members": {
             ".read": "auth != null && data.child(auth.uid).val() === true",
-            ".write": "auth != null && newData.child(auth.uid).val() === true && (newData.numChildren() === 2 || ($chatId === 'saved_' + auth.uid && newData.numChildren() === 1)) && (!data.exists() || data.child(auth.uid).val() === true)"
+            ".write": "auth != null && newData.child(auth.uid).val() === true && !data.exists()"
           }
         }
       },
