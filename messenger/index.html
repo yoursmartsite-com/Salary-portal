@@ -36,6 +36,12 @@ $("sendForm").onsubmit=async e=>{e.preventDefault();const text=$("messageInput")
 $("newChat").onclick=()=>$("newModal").classList.remove("hidden");$("closeNew").onclick=()=>$("newModal").classList.add("hidden");
 $("findUser").onclick=async()=>{try{const email=$("findEmail").value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email))throw Error("اكتب بريدًا إلكترونيًا صحيحًا.");const target=(await get(ref(db,"messenger/emailIndex/"+await phoneHash(email)))).val();if(!target)throw Error("لم نعثر على حساب بهذا البريد.");if(target===currentUser.uid)throw Error("ده بريد حسابك؛ رسائلك الخاصة موجودة في رسائلي المحفوظة.");const chatId=[currentUser.uid,target].sort().join("_");await set(ref(db,"messenger/chats/"+chatId+"/members"),{[currentUser.uid]:true,[target]:true});await set(ref(db,"messenger/userChats/"+currentUser.uid+"/"+chatId),{title:email,updatedAt:Date.now()});await set(ref(db,"messenger/userChats/"+target+"/"+chatId),{title:currentUser.email,updatedAt:Date.now()});$("newModal").classList.add("hidden");openChat(chatId,{title:email})}catch(e){alert(e.message)}};
 $("search").oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll(".chatrow").forEach(n=>n.classList.toggle("hidden",!n.textContent.toLowerCase().includes(q)))};
-if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if("serviceWorker"in navigator){
+  let reloading=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloading){reloading=true;location.reload()}});
+  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(async registration=>{
+    try{await registration.update();if(registration.waiting)registration.waiting.postMessage({type:"SKIP_WAITING"})}catch(_){}
+  }).catch(()=>{});
+}
 </script>
 </body></html>
