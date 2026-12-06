@@ -1,0 +1,12 @@
+{
+  "name": "Messenger",
+  "short_name": "Messenger",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1621",
+  "theme_color": "#17212b",
+  "description": "تطبيق مراسلات فورية"
+}
