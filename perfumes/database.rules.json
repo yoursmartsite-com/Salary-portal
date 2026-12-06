@@ -52,6 +52,47 @@
         ".read": true,
         ".write": "auth != null && auth.token.email === 'fibrahem865@gmail.com'"
       }
+    },
+    "messenger": {
+      "users": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      },
+      "emailIndex": {
+        "$emailHash": {
+          ".read": "auth != null",
+          ".write": "auth != null && newData.isString() && newData.val() === auth.uid"
+        }
+      },
+      "chats": {
+        "$chatId": {
+          "members": {
+            ".read": "auth != null && data.child(auth.uid).val() === true",
+            ".write": "auth != null && newData.child(auth.uid).val() === true && newData.numChildren() === 2 && (!data.exists() || data.child(auth.uid).val() === true)"
+          }
+        }
+      },
+      "userChats": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$chatId": {
+            ".write": "auth != null && ((auth.uid === $uid) || (root.child('messenger/chats').child($chatId).child('members').child(auth.uid).val() === true && root.child('messenger/chats').child($chatId).child('members').child($uid).val() === true))"
+          }
+        }
+      },
+      "messages": {
+        "$chatId": {
+          ".read": "auth != null && root.child('messenger/chats').child($chatId).child('members').child(auth.uid).val() === true",
+          ".indexOn": [
+            "createdAt"
+          ],
+          "$messageId": {
+            ".write": "auth != null && root.child('messenger/chats').child($chatId).child('members').child(auth.uid).val() === true && (!data.exists() || data.child('sender').val() === auth.uid) && newData.child('sender').val() === auth.uid"
+          }
+        }
+      }
     }
   }
 }
