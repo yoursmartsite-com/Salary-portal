@@ -92,6 +92,12 @@
             ".write": "auth != null && root.child('messenger/chats').child($chatId).child('members').child(auth.uid).val() === true && (!data.exists() || data.child('sender').val() === auth.uid) && newData.child('sender').val() === auth.uid"
           }
         }
+      },
+      "publicProfiles": {
+        "$uid": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid"
+        }
       }
     }
   }
