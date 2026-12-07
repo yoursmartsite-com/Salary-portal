@@ -90,122 +90,56 @@
       background: transparent;
     }
 
-    /* ================= AUTH SCREEN (EXTERNAL LOGIN / SIGNUP) ================= */
+    /* ================= AUTH SCREEN (USER-PROVIDED DESIGN) ================= */
     .auth-screen {
-      position: fixed;
-      inset: 0;
-      background: var(--bg-app);
-      z-index: 500;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: calc(var(--top-offset) + 12px) 20px calc(24px + var(--safe-bottom));
-      overflow-y: auto;
+      position: fixed; inset: 0; z-index: 500; display: none;
+      align-items: center; justify-content: center; overflow-y: auto;
+      background: #f0f3f6; color: #111827;
+      padding: calc(env(safe-area-inset-top, 0px) + 28px) 18px calc(24px + env(safe-area-inset-bottom, 0px));
     }
-    .auth-screen.open {
-      display: flex;
-    }
+    .auth-screen.open { display: flex; }
     .auth-card {
-      width: 100%;
-      max-width: 390px;
-      background: var(--bg-sidebar);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px 20px;
-      box-shadow: var(--shadow);
-      text-align: center;
-    }
-    .auth-logo {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #37aee2, #1e96c8);
-      color: #fff;
-      font-size: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 12px;
-      box-shadow: 0 6px 16px rgba(51, 144, 236, 0.3);
-    }
-    .auth-title {
-      font-size: 19px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .auth-sub {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-bottom: 16px;
-    }
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg-hover);
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      gap: 4px;
-    }
-    .auth-tab {
-      height: 36px;
-      border: none;
-      border-radius: 9px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .auth-tab.active {
-      background: var(--bg-sidebar);
-      color: var(--accent);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    }
-    .form-group {
+      width: 100%; max-width: 400px; background: #fff; border: 1px solid #e5e7eb;
+      border-radius: 22px; padding: 26px 22px; box-shadow: 0 10px 30px rgba(17,24,39,.08);
       text-align: right;
-      margin-bottom: 12px;
     }
-    .form-label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
+    .brand-header { text-align: center; margin-bottom: 18px; }
+    .brand-icon {
+      width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 50%;
+      background: linear-gradient(135deg,#37aee2,#1e88e5); color: #fff; font-size: 32px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 16px rgba(51,144,236,.28);
     }
-    .form-control {
-      width: 100%;
-      height: 43px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--bg-hover);
-      color: var(--text-primary);
-      padding: 0 13px;
-      font-size: 14px;
-      outline: none;
+    .brand-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .brand-subtitle { font-size: 13px; color: #6b7280; }
+    .mode-switcher {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f4f5f7;
+      padding: 4px; border-radius: 12px; margin-bottom: 18px;
     }
-    .form-control:focus {
-      border-color: var(--accent);
-      background: var(--bg-app);
+    .mode-btn {
+      height: 38px; border: 0; border-radius: 9px; background: transparent;
+      color: #6b7280; font-size: 14px; font-weight: 700; cursor: pointer;
     }
-    .primary-btn {
-      width: 100%;
-      height: 45px;
-      border-radius: 12px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 6px;
-      transition: background 0.15s;
+    .mode-btn.active { background: #fff; color: #3390ec; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+    .field-group { margin-bottom: 14px; }
+    .field-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #111827; }
+    .field-input {
+      width: 100%; height: 44px; border-radius: 12px; border: 1.5px solid #e5e7eb;
+      background: #f4f5f7; color: #111827; padding: 0 14px; font-size: 14.5px; outline: none;
     }
-    .primary-btn:hover {
-      background: var(--accent-hover);
+    .field-input:focus { border-color: #3390ec; background: #fff; }
+    .field-input.ltr { direction: ltr; text-align: left; }
+    .submit-btn {
+      width: 100%; height: 46px; border: 0; border-radius: 12px; background: #3390ec;
+      color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px;
     }
-
+    .submit-btn:hover { background: #2478cc; }
+    .status-box {
+      margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 13px;
+      font-weight: 600; display: none; text-align: center;
+    }
+    .status-box.error { display: block; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .status-box.success { display: block; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
     /* ================= APP LAYOUT ================= */
     .app-container {
       display: flex;
@@ -1053,34 +987,34 @@
 </head>
 <body>
 
-<!-- ================= EXTERNAL AUTH SCREEN (LOGIN & SIGNUP BY EMAIL) ================= -->
+<!-- ================= LOGIN / SIGNUP SCREEN ================= -->
 <div class="auth-screen open" id="authScreen">
   <div class="auth-card">
-    <div class="auth-logo">✈️</div>
-    <div class="auth-title" id="authHeading">تسجيل الدخول</div>
-    <div class="auth-sub" id="authSubtitle">سجل دخولك ببريدك الإلكتروني للوصول إلى حسابك</div>
-
-    <div class="auth-tabs">
-      <button type="button" class="auth-tab active" id="tabLoginBtn">تسجيل دخول</button>
-      <button type="button" class="auth-tab" id="tabSignupBtn">إنشاء حساب</button>
+    <div class="brand-header">
+      <div class="brand-icon">🔐</div>
+      <h1 class="brand-title" id="formTitle">تسجيل الدخول</h1>
+      <p class="brand-subtitle" id="formSubtitle">أدخل بريدك الإلكتروني وكلمة المرور للمتابعة</p>
     </div>
-
-    <div class="form-group" id="nameGroup" style="display: none;">
-      <label class="form-label">الاسم</label>
-      <input type="text" class="form-control" id="authNameInput" placeholder="اكتب اسمك" />
+    <div class="mode-switcher">
+      <button type="button" class="mode-btn active" id="loginTab">تسجيل دخول</button>
+      <button type="button" class="mode-btn" id="signupTab">إنشاء حساب</button>
     </div>
-
-    <div class="form-group">
-      <label class="form-label">البريد الإلكتروني</label>
-      <input type="email" class="form-control" id="authEmailInput" placeholder="name@example.com" style="direction: ltr; text-align: left;" />
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">كلمة المرور</label>
-      <input type="password" class="form-control" id="authPassInput" placeholder="••••••••" style="direction: ltr; text-align: left;" />
-    </div>
-
-    <button type="button" class="primary-btn" id="authSubmitBtn">دخول</button>
+    <form id="authForm" novalidate>
+      <div class="field-group" id="nameFieldGroup" style="display:none;">
+        <label class="field-label" for="nameInput">الاسم الكامل</label>
+        <input type="text" class="field-input" id="nameInput" placeholder="اكتب اسمك" autocomplete="name">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="emailInput">البريد الإلكتروني</label>
+        <input type="email" class="field-input ltr" id="emailInput" placeholder="name@example.com" autocomplete="email" required>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="passwordInput">كلمة المرور</label>
+        <input type="password" class="field-input ltr" id="passwordInput" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="submit-btn" id="submitBtn">دخول</button>
+    </form>
+    <div class="status-box" id="statusBox" role="status" aria-live="polite"></div>
   </div>
 </div>
 
@@ -1252,82 +1186,109 @@
     '🤯','🫡','🫶','💬','📱','💻','☕','🍕','🌍','🎵','🏆','🔒','📎','🎤'
   ];
 
-  // ================= AUTH STATE =================
-  let authMode = 'login'; // 'login' | 'signup'
-  let registeredAccounts = JSON.parse(localStorage.getItem('tg_accounts_v1')) || [];
-  let activeSessionUser = JSON.parse(localStorage.getItem('tg_session_user_v1')) || null;
+  // ================= AUTH (INTEGRATED USER-PROVIDED FORM) =================
+  const ACCOUNTS_STORAGE_KEY = 'auth_standalone_accounts_v1';
+  const SESSION_STORAGE_KEY = 'auth_standalone_session_v1';
+  let authMode = 'login';
+  // Preserve accounts and the signed-in session from the previous messenger version.
+  let registeredAccounts = JSON.parse(localStorage.getItem(ACCOUNTS_STORAGE_KEY) || 'null');
+  if (!Array.isArray(registeredAccounts)) {
+    registeredAccounts = JSON.parse(localStorage.getItem('tg_accounts_v1') || '[]');
+    localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(registeredAccounts));
+  }
+  let activeSessionUser = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null');
+  if (!activeSessionUser) {
+    activeSessionUser = JSON.parse(localStorage.getItem('tg_session_user_v1') || 'null');
+    if (activeSessionUser) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(activeSessionUser));
+  }
+
+  const loginTab = document.getElementById('loginTab');
+  const signupTab = document.getElementById('signupTab');
+  const nameFieldGroup = document.getElementById('nameFieldGroup');
+  const nameInput = document.getElementById('nameInput');
+  const emailInput = document.getElementById('emailInput');
+  const passwordInput = document.getElementById('passwordInput');
+  const formTitle = document.getElementById('formTitle');
+  const formSubtitle = document.getElementById('formSubtitle');
+  const submitBtn = document.getElementById('submitBtn');
+  const authForm = document.getElementById('authForm');
+  const statusBox = document.getElementById('statusBox');
 
   function saveAccounts() {
-    localStorage.setItem('tg_accounts_v1', JSON.stringify(registeredAccounts));
+    localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(registeredAccounts));
   }
-
   function saveSessionUser() {
-    if (activeSessionUser) {
-      localStorage.setItem('tg_session_user_v1', JSON.stringify(activeSessionUser));
-    } else {
-      localStorage.removeItem('tg_session_user_v1');
-    }
+    if (activeSessionUser) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(activeSessionUser));
+    else localStorage.removeItem(SESSION_STORAGE_KEY);
+    // Keep the old key synchronized for compatibility with any saved local app state.
+    if (activeSessionUser) localStorage.setItem('tg_session_user_v1', JSON.stringify(activeSessionUser));
+    else localStorage.removeItem('tg_session_user_v1');
   }
-
+  function showAuthStatus(message, type = 'error') {
+    statusBox.textContent = message;
+    statusBox.className = 'status-box ' + type;
+  }
+  function clearAuthStatus() {
+    statusBox.textContent = '';
+    statusBox.className = 'status-box';
+  }
   function setAuthMode(mode) {
     authMode = mode;
+    clearAuthStatus();
     const isSignup = mode === 'signup';
-    document.getElementById('tabLoginBtn').classList.toggle('active', !isSignup);
-    document.getElementById('tabSignupBtn').classList.toggle('active', isSignup);
-    document.getElementById('nameGroup').style.display = isSignup ? 'block' : 'none';
-    document.getElementById('authHeading').textContent = isSignup ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
-    document.getElementById('authSubtitle').textContent = isSignup
-      ? 'أنشئ حساباً جديداً باستخدام بريدك الإلكتروني وكلمة المرور'
-      : 'سجل دخولك ببريدك الإلكتروني وكلمة المرور';
-    document.getElementById('authSubmitBtn').textContent = isSignup ? 'إنشاء الحساب' : 'دخول';
+    loginTab.classList.toggle('active', !isSignup);
+    signupTab.classList.toggle('active', isSignup);
+    nameFieldGroup.style.display = isSignup ? 'block' : 'none';
+    formTitle.textContent = isSignup ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
+    formSubtitle.textContent = isSignup
+      ? 'أنشئ حساباً جديداً باستخدام بريدك الإلكتروني'
+      : 'أدخل بريدك الإلكتروني وكلمة المرور للمتابعة';
+    submitBtn.textContent = isSignup ? 'إنشاء الحساب' : 'دخول';
+    passwordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
   }
+  loginTab.addEventListener('click', () => setAuthMode('login'));
+  signupTab.addEventListener('click', () => setAuthMode('signup'));
 
-  document.getElementById('tabLoginBtn').onclick = () => setAuthMode('login');
-  document.getElementById('tabSignupBtn').onclick = () => setAuthMode('signup');
+  authForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    clearAuthStatus();
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim().toLowerCase();
+    const password = passwordInput.value;
 
-  document.getElementById('authSubmitBtn').onclick = () => {
-    const nameVal = document.getElementById('authNameInput').value.trim();
-    const emailVal = document.getElementById('authEmailInput').value.trim().toLowerCase();
-    const passVal = document.getElementById('authPassInput').value;
-
-    if (!emailVal || !emailVal.includes('@')) {
-      showToast('من فضلك أدخل بريد إلكتروني صحيح');
+    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      showAuthStatus('من فضلك أدخل بريد إلكتروني صحيح.');
       return;
     }
-    if (!passVal || passVal.length < 4) {
-      showToast('أدخل كلمة مرور (4 أحرف على الأقل)');
+    if (!password || password.length < 6) {
+      showAuthStatus('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
       return;
     }
 
     if (authMode === 'signup') {
-      if (!nameVal) {
-        showToast('من فضلك أدخل الاسم');
+      if (!name) { showAuthStatus('من فضلك أدخل الاسم الكامل.'); return; }
+      if (registeredAccounts.some(acc => acc.email === email)) {
+        showAuthStatus('هذا البريد الإلكتروني مسجل مسبقاً.');
         return;
       }
-      const exists = registeredAccounts.some(acc => acc.email === emailVal);
-      if (exists) {
-        showToast('هذا البريد الإلكتروني مسجل بالفعل');
-        return;
-      }
-      const newAcc = { name: nameVal, email: emailVal, password: passVal };
-      registeredAccounts.push(newAcc);
+      const newAccount = { name, email, password };
+      registeredAccounts.push(newAccount);
       saveAccounts();
-      activeSessionUser = { name: newAcc.name, email: newAcc.email };
+      activeSessionUser = { name: newAccount.name, email: newAccount.email };
       saveSessionUser();
-      enterApp();
-      showToast(`تم إنشاء الحساب بنجاح • مرحباً ${newAcc.name}`);
+      showAuthStatus('تم إنشاء الحساب وتسجيل الدخول بنجاح، أهلاً ' + name + '.', 'success');
+      authForm.reset();
+      setTimeout(enterApp, 500);
     } else {
-      const matched = registeredAccounts.find(acc => acc.email === emailVal && acc.password === passVal);
-      if (!matched) {
-        showToast('البريد الإلكتروني أو كلمة المرور غير صحيحة، أو أنشئ حساباً جديداً');
-        return;
-      }
+      const matched = registeredAccounts.find(acc => acc.email === email && acc.password === password);
+      if (!matched) { showAuthStatus('البريد الإلكتروني أو كلمة المرور غير صحيحة.', 'error'); return; }
       activeSessionUser = { name: matched.name, email: matched.email };
       saveSessionUser();
-      enterApp();
-      showToast(`مرحباً بك ${matched.name}`);
+      showAuthStatus('تم تسجيل الدخول بنجاح، أهلاً ' + matched.name + '.', 'success');
+      passwordInput.value = '';
+      setTimeout(enterApp, 500);
     }
-  };
+  });
 
   function enterApp() {
     document.getElementById('authScreen').classList.remove('open');
@@ -1347,7 +1308,9 @@
     saveSessionUser();
     document.getElementById('appContainer').style.display = 'none';
     document.getElementById('authScreen').classList.add('open');
-    document.getElementById('authPassInput').value = '';
+    passwordInput.value = '';
+    setAuthMode('login');
+    clearAuthStatus();
   }
 
   // ================= USER CHATS STATE (NO DEMO CHARACTERS) =================
