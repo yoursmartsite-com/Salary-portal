@@ -1256,7 +1256,7 @@
     const email = emailInput.value.trim().toLowerCase();
     const password = passwordInput.value;
 
-    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       showAuthStatus('من فضلك أدخل بريد إلكتروني صحيح.');
       return;
     }
