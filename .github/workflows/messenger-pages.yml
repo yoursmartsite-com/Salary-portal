@@ -28,8 +28,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate Messenger source and configuration
         run: |
-          sed -n '/<script type="module">/,/<\/script>/p' messenger/index.html | sed '1d;$d' > /tmp/messenger.mjs
-          node --check /tmp/messenger.mjs
+          sed -n '/^<script>$/,/^<\/script>$/p' messenger/index.html | sed '1d;$d' > /tmp/messenger.js
+          node --check /tmp/messenger.js
           python3 -m json.tool messenger/version.json > /dev/null
           python3 -m json.tool perfumes/database.rules.json > /dev/null
       - name: Configure GitHub Pages
@@ -38,9 +38,6 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./messenger
-          name: messenger-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: messenger-pages-${{ github.run_id }}-${{ github.run_attempt }}
