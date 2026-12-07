@@ -22,10 +22,10 @@ jobs:
         run: npm install --global firebase-tools
       - name: Authenticate and deploy Lamma database rules
         env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.LAMMA_FIREBASE_SERVICE_ACCOUNT }}
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
-            echo "Missing GitHub secret FIREBASE_SERVICE_ACCOUNT"
+            echo "Missing GitHub secret LAMMA_FIREBASE_SERVICE_ACCOUNT"
             exit 1
           fi
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
