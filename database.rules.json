@@ -453,6 +453,52 @@
           }
         }
       }
+    },
+    "messenger": {
+      "users": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      },
+      "userCodes": {
+        ".read": "auth != null",
+        "$code": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        }
+      },
+      "publicProfiles": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      },
+      "chats": {
+        "$chatId": {
+          ".read": "auth != null && data.child('members').child(auth.uid).val() === true",
+          ".write": "auth != null && !data.exists() && newData.child('members').child(auth.uid).val() === true && newData.child('members').hasChildren()"
+        }
+      },
+      "userChats": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$chatId": {
+            ".write": "auth != null && (auth.uid === $uid || root.child('messenger/chats').child($chatId).child('members').child(auth.uid).val() === true)"
+          }
+        }
+      },
+      "messages": {
+        "$chatId": {
+          ".read": "auth != null && root.child('messenger/chats').child($chatId).child('members').child(auth.uid).val() === true",
+          ".indexOn": [
+            "createdAt"
+          ],
+          "$messageId": {
+            ".write": "auth != null && root.child('messenger/chats').child($chatId).child('members').child(auth.uid).val() === true && !data.exists() && newData.child('sender').val() === auth.uid",
+            ".validate": "newData.hasChildren(['sender','text','createdAt']) && newData.child('sender').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 4000 && newData.child('createdAt').isNumber()"
+          }
+        }
+      }
     }
   }
 }
