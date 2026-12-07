@@ -11,6 +11,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg-app: #ffffff;
@@ -1026,7 +1029,7 @@
     <div class="drawer-header">
       <div class="avatar" id="drawerAvatar" style="background: rgba(255,255,255,0.22); margin-bottom: 10px;">م</div>
       <div style="font-weight: 700; font-size: 16px;" id="drawerUserName">المستخدم</div>
-      <div style="font-size: 12.5px; opacity: 0.9; direction: ltr; text-align: right;" id="drawerUserEmail"></div>
+      <div style="font-size: 12.5px; opacity: 0.9; direction: ltr; text-align: right;" id="drawerUserEmail"></div><div style="font-size:12px;margin-top:7px;background:rgba(255,255,255,.16);padding:6px 10px;border-radius:9px;display:inline-flex;gap:7px;align-items:center;direction:ltr">ID: <b id="drawerUserCode">...</b> <button type="button" onclick="copyMyUserCode()" style="border:0;background:transparent;color:white;font-weight:700">نسخ</button></div>
     </div>
     <div class="drawer-items">
       <div class="drawer-item" onclick="closeDrawer(); openFindFriendsModal();">
@@ -1186,133 +1189,25 @@
     '🤯','🫡','🫶','💬','📱','💻','☕','🍕','🌍','🎵','🏆','🔒','📎','🎤'
   ];
 
-  // ================= AUTH (INTEGRATED USER-PROVIDED FORM) =================
-  const ACCOUNTS_STORAGE_KEY = 'auth_standalone_accounts_v1';
-  const SESSION_STORAGE_KEY = 'auth_standalone_session_v1';
-  let authMode = 'login';
-  // Preserve accounts and the signed-in session from the previous messenger version.
-  let registeredAccounts = JSON.parse(localStorage.getItem(ACCOUNTS_STORAGE_KEY) || 'null');
-  if (!Array.isArray(registeredAccounts)) {
-    registeredAccounts = JSON.parse(localStorage.getItem('tg_accounts_v1') || '[]');
-    localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(registeredAccounts));
-  }
-  let activeSessionUser = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null');
-  if (!activeSessionUser) {
-    activeSessionUser = JSON.parse(localStorage.getItem('tg_session_user_v1') || 'null');
-    if (activeSessionUser) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(activeSessionUser));
-  }
-
-  const loginTab = document.getElementById('loginTab');
-  const signupTab = document.getElementById('signupTab');
-  const nameFieldGroup = document.getElementById('nameFieldGroup');
-  const nameInput = document.getElementById('nameInput');
-  const emailInput = document.getElementById('emailInput');
-  const passwordInput = document.getElementById('passwordInput');
-  const formTitle = document.getElementById('formTitle');
-  const formSubtitle = document.getElementById('formSubtitle');
-  const submitBtn = document.getElementById('submitBtn');
-  const authForm = document.getElementById('authForm');
-  const statusBox = document.getElementById('statusBox');
-
-  function saveAccounts() {
-    localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(registeredAccounts));
-  }
-  function saveSessionUser() {
-    if (activeSessionUser) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(activeSessionUser));
-    else localStorage.removeItem(SESSION_STORAGE_KEY);
-    // Keep the old key synchronized for compatibility with any saved local app state.
-    if (activeSessionUser) localStorage.setItem('tg_session_user_v1', JSON.stringify(activeSessionUser));
-    else localStorage.removeItem('tg_session_user_v1');
-  }
-  function showAuthStatus(message, type = 'error') {
-    statusBox.textContent = message;
-    statusBox.className = 'status-box ' + type;
-  }
-  function clearAuthStatus() {
-    statusBox.textContent = '';
-    statusBox.className = 'status-box';
-  }
-  function setAuthMode(mode) {
-    authMode = mode;
-    clearAuthStatus();
-    const isSignup = mode === 'signup';
-    loginTab.classList.toggle('active', !isSignup);
-    signupTab.classList.toggle('active', isSignup);
-    nameFieldGroup.style.display = isSignup ? 'block' : 'none';
-    formTitle.textContent = isSignup ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
-    formSubtitle.textContent = isSignup
-      ? 'أنشئ حساباً جديداً باستخدام بريدك الإلكتروني'
-      : 'أدخل بريدك الإلكتروني وكلمة المرور للمتابعة';
-    submitBtn.textContent = isSignup ? 'إنشاء الحساب' : 'دخول';
-    passwordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
-  }
-  loginTab.addEventListener('click', () => setAuthMode('login'));
-  signupTab.addEventListener('click', () => setAuthMode('signup'));
-
-  authForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    clearAuthStatus();
-    const name = nameInput.value.trim();
-    const email = emailInput.value.trim().toLowerCase();
-    const password = passwordInput.value;
-
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showAuthStatus('من فضلك أدخل بريد إلكتروني صحيح.');
-      return;
-    }
-    if (!password || password.length < 6) {
-      showAuthStatus('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
-      return;
-    }
-
-    if (authMode === 'signup') {
-      if (!name) { showAuthStatus('من فضلك أدخل الاسم الكامل.'); return; }
-      if (registeredAccounts.some(acc => acc.email === email)) {
-        showAuthStatus('هذا البريد الإلكتروني مسجل مسبقاً.');
-        return;
-      }
-      const newAccount = { name, email, password };
-      registeredAccounts.push(newAccount);
-      saveAccounts();
-      activeSessionUser = { name: newAccount.name, email: newAccount.email };
-      saveSessionUser();
-      showAuthStatus('تم إنشاء الحساب وتسجيل الدخول بنجاح، أهلاً ' + name + '.', 'success');
-      authForm.reset();
-      setTimeout(enterApp, 500);
-    } else {
-      const matched = registeredAccounts.find(acc => acc.email === email && acc.password === password);
-      if (!matched) { showAuthStatus('البريد الإلكتروني أو كلمة المرور غير صحيحة.', 'error'); return; }
-      activeSessionUser = { name: matched.name, email: matched.email };
-      saveSessionUser();
-      showAuthStatus('تم تسجيل الدخول بنجاح، أهلاً ' + matched.name + '.', 'success');
-      passwordInput.value = '';
-      setTimeout(enterApp, 500);
-    }
-  });
-
-  function enterApp() {
-    document.getElementById('authScreen').classList.remove('open');
-    document.getElementById('appContainer').style.display = 'flex';
-    if (activeSessionUser) {
-      document.getElementById('drawerAvatar').textContent = activeSessionUser.name.charAt(0).toUpperCase();
-      document.getElementById('drawerUserName').textContent = activeSessionUser.name;
-      document.getElementById('drawerUserEmail').textContent = activeSessionUser.email;
-    }
-    loadUserChats();
-    renderChatList();
-    renderActiveChat();
-  }
-
-  function logoutToAuthScreen() {
-    activeSessionUser = null;
-    saveSessionUser();
-    document.getElementById('appContainer').style.display = 'none';
-    document.getElementById('authScreen').classList.add('open');
-    passwordInput.value = '';
-    setAuthMode('login');
-    clearAuthStatus();
-  }
-
+  // ================= FIREBASE AUTH + UNIQUE USER CODES =================
+  const firebaseConfig={apiKey:"AIzaSyArJNDKNNTs2oFGFWV58_1UKY3GmE06ghk",authDomain:"play-with-friends-com.firebaseapp.com",databaseURL:"https://play-with-friends-com-default-rtdb.firebaseio.com",projectId:"play-with-friends-com",storageBucket:"play-with-friends-com.firebasestorage.app",messagingSenderId:"52443545219",appId:"1:52443545219:web:62c9746888f7fe2bf9a5b6"};
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  const auth=firebase.auth(),db=firebase.database();
+  let activeSessionUser=null,myPublicProfile=null,authMode="login";
+  const loginTab=document.getElementById("loginTab"),signupTab=document.getElementById("signupTab"),nameFieldGroup=document.getElementById("nameFieldGroup"),nameInput=document.getElementById("nameInput"),emailInput=document.getElementById("emailInput"),passwordInput=document.getElementById("passwordInput"),formTitle=document.getElementById("formTitle"),formSubtitle=document.getElementById("formSubtitle"),submitBtn=document.getElementById("submitBtn"),authForm=document.getElementById("authForm"),statusBox=document.getElementById("statusBox");
+  function showAuthStatus(message,type="error"){statusBox.textContent=message;statusBox.className="status-box "+type;}
+  function clearAuthStatus(){statusBox.textContent="";statusBox.className="status-box";}
+  function setAuthMode(mode){authMode=mode;clearAuthStatus();const signup=mode==="signup";loginTab.classList.toggle("active",!signup);signupTab.classList.toggle("active",signup);nameFieldGroup.style.display=signup?"block":"none";formTitle.textContent=signup?"إنشاء حساب جديد":"تسجيل الدخول";formSubtitle.textContent=signup?"أنشئ حساباً جديداً باستخدام بريدك الإلكتروني":"أدخل بريدك الإلكتروني وكلمة المرور للمتابعة";submitBtn.textContent=signup?"إنشاء الحساب":"دخول";passwordInput.autocomplete=signup?"new-password":"current-password";}
+  loginTab.addEventListener("click",()=>setAuthMode("login"));signupTab.addEventListener("click",()=>setAuthMode("signup"));
+  function makeUserCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="USR-";for(let i=0;i<6;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s;}
+  async function ensureUserProfile(user,preferredName){const ref=db.ref("messenger/publicProfiles/"+user.uid);let profile=(await ref.once("value")).val();if(!profile||!profile.code){const name=preferredName||user.displayName||(user.email||"مستخدم").split("@")[0];let code="";for(let i=0;i<15;i++){const candidate=makeUserCode();const tx=await db.ref("messenger/userCodes/"+candidate).transaction(v=>v===null?user.uid:undefined);if(tx.committed){code=candidate;break;}}if(!code)throw Error("تعذر إنشاء كود فريد، حاول مرة أخرى.");profile={uid:user.uid,name,email:user.email||"",code,createdAt:firebase.database.ServerValue.TIMESTAMP};await ref.set(profile);}else if(preferredName&&profile.name!==preferredName){profile.name=preferredName;await ref.update({name:preferredName});}await db.ref("messenger/users/"+user.uid).update({name:profile.name,email:user.email||"",code:profile.code});myPublicProfile=profile;return profile;}
+  function saveSessionUser(){if(activeSessionUser)localStorage.setItem("auth_standalone_session_v1",JSON.stringify(activeSessionUser));else localStorage.removeItem("auth_standalone_session_v1");}
+  function copyMyUserCode(){const code=myPublicProfile&&myPublicProfile.code;if(!code)return showToast("الكود لم يجهز بعد");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>showToast("تم نسخ كودك: "+code)).catch(()=>showToast("كودك: "+code));else showToast("كودك: "+code);}
+  window.copyMyUserCode=copyMyUserCode;
+  authForm.addEventListener("submit",async event=>{event.preventDefault();clearAuthStatus();const name=nameInput.value.trim(),email=emailInput.value.trim().toLowerCase(),password=passwordInput.value;if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return showAuthStatus("من فضلك أدخل بريد إلكتروني صحيح.");if(!password||password.length<6)return showAuthStatus("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");if(authMode==="signup"&&!name)return showAuthStatus("من فضلك أدخل الاسم الكامل.");submitBtn.disabled=true;submitBtn.textContent="جارٍ الاتصال...";try{let cred;if(authMode==="signup"){cred=await auth.createUserWithEmailAndPassword(email,password);await cred.user.updateProfile({displayName:name});await ensureUserProfile(cred.user,name);showAuthStatus("تم إنشاء الحساب وكودك أصبح جاهزًا.","success");}else{try{cred=await auth.signInWithEmailAndPassword(email,password);}catch(err){const old=JSON.parse(localStorage.getItem("auth_standalone_accounts_v1")||localStorage.getItem("tg_accounts_v1")||"[]");const legacy=Array.isArray(old)&&old.find(x=>x.email===email&&x.password===password);if(!legacy||!["auth/user-not-found","auth/invalid-credential"].includes(err.code))throw err;cred=await auth.createUserWithEmailAndPassword(email,password);await cred.user.updateProfile({displayName:legacy.name||email.split("@")[0]});await ensureUserProfile(cred.user,legacy.name);}await ensureUserProfile(cred.user);showAuthStatus("تم تسجيل الدخول بنجاح.","success");}passwordInput.value="";}catch(err){const map={"auth/email-already-in-use":"البريد الإلكتروني مسجل بالفعل. اختر تسجيل الدخول.","auth/invalid-email":"البريد الإلكتروني غير صحيح.","auth/weak-password":"كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.","auth/user-not-found":"لا يوجد حساب بهذا البريد. أنشئ حسابًا أولاً.","auth/wrong-password":"كلمة المرور غير صحيحة.","auth/invalid-credential":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","auth/operation-not-allowed":"فعّل تسجيل الدخول بالبريد وكلمة المرور في Firebase Authentication.","auth/network-request-failed":"تعذر الاتصال بالإنترنت. حاول مرة أخرى."};showAuthStatus(map[err.code]||err.message||"حدث خطأ أثناء تسجيل الدخول.");}finally{submitBtn.disabled=false;submitBtn.textContent=authMode==="signup"?"إنشاء الحساب":"دخول";}});
+  auth.onAuthStateChanged(async user=>{if(!user){activeSessionUser=null;myPublicProfile=null;saveSessionUser();document.getElementById("appContainer").style.display="none";document.getElementById("authScreen").classList.add("open");return;}try{myPublicProfile=await ensureUserProfile(user);activeSessionUser={uid:user.uid,name:myPublicProfile.name,email:user.email,code:myPublicProfile.code};saveSessionUser();document.getElementById("drawerUserCode").textContent=myPublicProfile.code;enterApp();}catch(err){showToast("تعذر تحميل ملفك: "+(err.message||err));}});
+  function enterApp(){document.getElementById("authScreen").classList.remove("open");document.getElementById("appContainer").style.display="flex";if(activeSessionUser){document.getElementById("drawerAvatar").textContent=activeSessionUser.name.charAt(0).toUpperCase();document.getElementById("drawerUserName").textContent=activeSessionUser.name;document.getElementById("drawerUserEmail").textContent=activeSessionUser.email;document.getElementById("drawerUserCode").textContent=activeSessionUser.code||"...";}loadUserChats();}
+  async function logoutToAuthScreen(){await auth.signOut();chats=[];activeChatId=null;document.getElementById("appContainer").style.display="none";document.getElementById("authScreen").classList.add("open");passwordInput.value="";setAuthMode("login");clearAuthStatus();}
   // ================= USER CHATS STATE (NO DEMO CHARACTERS) =================
   let chats = [];
   let activeChatId = null;
@@ -1331,11 +1226,12 @@
     return `tg_real_chats_${keyPart}`;
   }
 
-  function loadUserChats() {
-    chats = JSON.parse(localStorage.getItem(getStorageKey())) || [];
-    activeChatId = chats.length > 0 ? chats[0].id : null;
+  async function loadUserChats(){
+    chats=JSON.parse(localStorage.getItem(getStorageKey()))||[];
+    if(!activeSessionUser||!activeSessionUser.uid){activeChatId=chats[0]?.id||null;renderChatList();renderActiveChat();return;}
+    try{const links=(await db.ref("messenger/userChats/"+activeSessionUser.uid).once("value")).val()||{};for(const chatId of Object.keys(links)){const data=(await db.ref("messenger/chats/"+chatId).once("value")).val();if(!data||!data.members||!data.members[activeSessionUser.uid])continue;const otherUid=Object.keys(data.members).find(id=>id!==activeSessionUser.uid);if(!otherUid)continue;const profile=(await db.ref("messenger/publicProfiles/"+otherUid).once("value")).val()||{};let chat=chats.find(c=>c.cloudChatId===chatId);if(!chat){chat={id:chatId,cloudChatId:chatId,otherUid,name:profile.name||"مستخدم",email:profile.email||"",code:profile.code||"",type:"private",color:getRandomColor(profile.name||chatId),initials:(profile.name||"م").charAt(0),status:profile.code||"",unread:0,muted:false,pinnedMsgId:null,messages:[]};chats.unshift(chat);}else Object.assign(chat,{cloudChatId:chatId,otherUid,name:profile.name||chat.name,email:profile.email||chat.email,code:profile.code||chat.code});}saveState();}catch(err){console.warn("Firebase chats",err);}
+    activeChatId=chats[0]?.id||null;renderChatList();renderActiveChat();const selected=chats.find(c=>c.id===activeChatId);if(selected)attachCloudMessages(selected);
   }
-
   function saveState() {
     localStorage.setItem(getStorageKey(), JSON.stringify(chats));
   }
@@ -1479,72 +1375,17 @@
     });
   }
 
-  // ================= FIND / ADD FRIENDS BY EMAIL =================
-  function openFindFriendsModal() {
-    document.getElementById('modalTitle').textContent = 'بحث وإضافة صديق';
-    const body = document.getElementById('modalBody');
-
-    const knownContacts = registeredAccounts.filter(acc => !activeSessionUser || acc.email !== activeSessionUser.email);
-
-    body.innerHTML = `
-      <div style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 8px;">إضافة محادثة جديدة بالاسم والبريد الإلكتروني:</div>
-      <input type="text" id="newFriendName" placeholder="اسم الصديق" style="width:100%; height:40px; border-radius:10px; border:1px solid var(--border); background:var(--bg-hover); color:var(--text-primary); padding:0 12px; margin-bottom:8px; outline:none;" />
-      <input type="email" id="newFriendEmail" placeholder="friend@example.com" style="width:100%; height:40px; border-radius:10px; border:1px solid var(--border); background:var(--bg-hover); color:var(--text-primary); padding:0 12px; margin-bottom:10px; outline:none; direction:ltr; text-align:left;" />
-      <button id="addFriendSubmitBtn" class="primary-btn" style="margin-top:0; height:40px; font-size:14px;">بدء المحادثة</button>
-
-      ${knownContacts.length > 0 ? `
-        <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);">
-          <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 8px;">حسابات مسجلة على الجهاز:</div>
-          ${knownContacts.map(acc => `
-            <div class="chat-item" onclick="quickStartFriendChat('${escapeHtml(acc.name)}', '${escapeHtml(acc.email)}')">
-              <div class="avatar sm" style="background:${getRandomColor(acc.email)}">${acc.name.charAt(0).toUpperCase()}</div>
-              <div style="min-width:0; flex:1;">
-                <div style="font-weight:700; font-size:13.5px;">${escapeHtml(acc.name)}</div>
-                <div style="font-size:12px; color:var(--text-secondary); direction:ltr; text-align:right;">${escapeHtml(acc.email)}</div>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      ` : ''}
-    `;
-
-    document.getElementById('addFriendSubmitBtn').onclick = () => {
-      const fName = document.getElementById('newFriendName').value.trim();
-      const fEmail = document.getElementById('newFriendEmail').value.trim().toLowerCase();
-      if (!fName || !fEmail) {
-        showToast('أدخل اسم الصديق وبريده الإلكتروني');
-        return;
-      }
-      quickStartFriendChat(fName, fEmail);
-    };
-
-    document.getElementById('modalOverlay').classList.add('open');
-    pushNavState('modal');
+  // ================= FIND FRIENDS BY UNIQUE USER CODE =================
+  function openFindFriendsModal(){
+    document.getElementById("modalTitle").textContent="البحث عن مستخدم بالكود";const body=document.getElementById("modalBody");
+    body.innerHTML="<div style=\"font-size:13px;color:var(--text-secondary);margin-bottom:9px\">اكتب كود المستخدم، مثال USR-8K42P9</div><input id=\"friendUserCode\" maxlength=\"10\" placeholder=\"USR-XXXXXX\" style=\"width:100%;height:44px;border-radius:10px;border:1px solid var(--border);background:var(--bg-hover);color:var(--text-primary);padding:0 12px;margin-bottom:10px;direction:ltr;text-align:center;text-transform:uppercase;font-weight:700\"><button id=\"findUserByCodeBtn\" class=\"primary-btn\" style=\"margin-top:0;height:42px\">بحث عن المستخدم</button><div id=\"friendCodeResult\" style=\"margin-top:12px\"></div>";
+    const input=document.getElementById("friendUserCode");input.addEventListener("input",()=>input.value=input.value.toUpperCase().replace(/[^A-Z0-9-]/g,""));
+    document.getElementById("findUserByCodeBtn").onclick=async()=>{const code=input.value.trim().toUpperCase(),result=document.getElementById("friendCodeResult");if(!/^USR-[A-Z2-9]{6}$/.test(code)){result.textContent="اكتب الكود بالشكل الصحيح USR-XXXXXX";return;}result.textContent="جارٍ البحث...";try{const foundUid=(await db.ref("messenger/userCodes/"+code).once("value")).val();if(!foundUid){result.textContent="لم نعثر على حساب بهذا الكود.";return;}if(foundUid===activeSessionUser.uid){result.textContent="هذا كود حسابك أنت.";return;}const profile=(await db.ref("messenger/publicProfiles/"+foundUid).once("value")).val();if(!profile){result.textContent="ملف المستخدم غير متاح.";return;}result.innerHTML="";const row=document.createElement("div");row.className="chat-item";row.innerHTML="<div class=\"avatar sm\" style=\"background:"+getRandomColor(profile.name||code)+"\">"+escapeHtml((profile.name||"م").charAt(0))+"</div><div style=\"flex:1;min-width:0\"><div style=\"font-weight:700\">"+escapeHtml(profile.name||"مستخدم")+"</div><div style=\"font-size:12px;color:var(--text-secondary);direction:ltr\">"+escapeHtml(profile.code||code)+"</div></div>";const btn=document.createElement("button");btn.className="primary-btn";btn.textContent="بدء المحادثة";btn.style.margin="0";btn.onclick=()=>quickStartFriendChat(profile);row.appendChild(btn);result.appendChild(row);}catch(err){result.textContent="فشل البحث: "+(err.message||"تحقق من اتصال Firebase");}};
+    document.getElementById("modalOverlay").classList.add("open");pushNavState("modal");
   }
-
-  function quickStartFriendChat(name, email) {
-    let existing = chats.find(c => c.email === email);
-    if (!existing) {
-      existing = {
-        id: 'chat_' + Date.now(),
-        name,
-        email,
-        type: 'private',
-        color: getRandomColor(email),
-        initials: name.charAt(0).toUpperCase(),
-        status: email,
-        unread: 0,
-        muted: false,
-        pinnedMsgId: null,
-        messages: []
-      };
-      chats.unshift(existing);
-      saveState();
-    }
-    closeModal();
-    selectChatById(existing.id, true);
-  }
-
+  async function quickStartFriendChat(profile){if(!profile||!profile.uid||!activeSessionUser)return;const ids=[activeSessionUser.uid,profile.uid].sort(),chatId="p_"+ids.join("_"),ref=db.ref("messenger/chats/"+chatId);const snap=await ref.once("value");if(!snap.exists()){const members={};ids.forEach(uid=>members[uid]=true);await ref.set({members,createdAt:firebase.database.ServerValue.TIMESTAMP,createdBy:activeSessionUser.uid});}await Promise.all(ids.map(uid=>db.ref("messenger/userChats/"+uid+"/"+chatId).set(true)));let chat=chats.find(c=>c.cloudChatId===chatId);if(!chat){chat={id:chatId,cloudChatId:chatId,otherUid:profile.uid,name:profile.name||"مستخدم",email:profile.email||"",code:profile.code||"",type:"private",color:getRandomColor(profile.name||chatId),initials:(profile.name||"م").charAt(0),status:profile.code||"",unread:0,muted:false,pinnedMsgId:null,messages:[]};chats.unshift(chat);}saveState();closeModal();selectChatById(chat.id,true);attachCloudMessages(chat);}
+  let cloudMessageRef=null;
+  function attachCloudMessages(chat){if(!chat||!chat.cloudChatId||!activeSessionUser)return;if(cloudMessageRef)cloudMessageRef.off();cloudMessageRef=db.ref("messenger/messages/"+chat.cloudChatId).limitToLast(250);cloudMessageRef.on("value",snap=>{const raw=snap.val()||{};chat.messages=Object.entries(raw).map(([id,m])=>({id,sender:m.sender===activeSessionUser.uid?"me":"them",text:m.text||"",time:m.createdAt?new Date(m.createdAt).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}):"",status:"sent",reactions:{},createdAt:m.createdAt,type:m.type||"text"}));saveState();if(activeChatId===chat.id){renderChatList();renderActiveChat();}});}
   // ================= SEND NOTIFICATION TO FRIENDS =================
   function openNotifyFriendsModal() {
     const privateChats = chats.filter(c => c.type === 'private');
@@ -1600,6 +1441,7 @@
     saveState();
     renderChatList();
     renderActiveChat();
+    if (chat.cloudChatId) attachCloudMessages(chat);
     if (openMobile) {
       if (!chatMainEl.classList.contains('mobile-open')) {
         pushNavState('chat');
@@ -1787,16 +1629,17 @@
       return;
     }
 
+    if (chat.cloudChatId) {
+      db.ref('messenger/messages/' + chat.cloudChatId).push({sender:activeSessionUser.uid,text,createdAt:firebase.database.ServerValue.TIMESTAMP,type:'text'}).then(()=>{
+        msgInputEl.value='';msgInputEl.style.height='auto';updateSendButtonState();cancelReplyOrEdit();
+      }).catch(error=>showToast('تعذر إرسال الرسالة: '+error.message));
+      return;
+    }
     const newMsg = {
-      id: 'm_' + Date.now(),
-      sender: 'me',
-      text,
-      time: getCurrentTimeStr(),
-      status: 'sent',
-      reactions: {},
+      id: 'm_' + Date.now(), sender: 'me', text, time: getCurrentTimeStr(),
+      status: 'sent', reactions: {},
       replyTo: replyTarget ? { author: replyTarget.author, text: replyTarget.text } : null
     };
-
     chat.messages.push(newMsg);
     msgInputEl.value = '';
     msgInputEl.style.height = 'auto';
