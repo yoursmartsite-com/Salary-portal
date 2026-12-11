@@ -30,7 +30,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
 'use strict';
-const firebaseConfig={apiKey:"AIzaSyArJNDKNNTs2oFGFWV58_1UKY3GmE06ghk",authDomain:"play-with-friends-com.firebaseapp.com",databaseURL:"https://play-with-friends-com-default-rtdb.firebaseio.com",projectId:"play-with-friends-com",storageBucket:"play-with-friends-com.firebasestorage.app",messagingSenderId:"52443545219",appId:"1:62c9746888f7fe2bf9a5b6:web:62c9746888f7fe2bf9a5b6"};
+const firebaseConfig={apiKey:"AIzaSyArJNDKNNTs2oFGFWV58_1UKY3GmE06ghk",authDomain:"play-with-friends-com.firebaseapp.com",databaseURL:"https://play-with-friends-com-default-rtdb.firebaseio.com",projectId:"play-with-friends-com",storageBucket:"play-with-friends-com.firebasestorage.app",messagingSenderId:"52443545219",appId:"1:52443545219:web:62c9746888f7fe2bf9a5b6"};
 const $=id=>document.getElementById(id);let db=null,uid=null,profile={xp:0,rounds:0,name:'لاعب'},active='',timer=null,roundStart=0,gameState={};
 function say(id,t){$(id).textContent=t}
 function renderProfile(){ $('xp').textContent=profile.xp||0;$('level').textContent=Math.floor((profile.xp||0)/250)+1;$('rounds').textContent=profile.rounds||0;$('playerName').value=profile.name||'لاعب'}
