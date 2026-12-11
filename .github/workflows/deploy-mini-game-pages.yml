@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'quick-mini-game-hub-pro.html'
+      - 'app-ads.txt'
       - 'arcade/**'
       - '.github/workflows/deploy-mini-game-pages.yml'
   workflow_dispatch:
