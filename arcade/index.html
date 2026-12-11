@@ -47,7 +47,17 @@
 <div class="modal-backdrop" id="profileModal"><div class="modal-card"><h3 style="margin:0 0 8px">تعديل ملف اللاعب</h3><input class="inp" id="inpPlayerName" maxlength="18" placeholder="اكتب اسمك..." /><div style="display:flex;justify-content:center;gap:8px;margin-bottom:14px;flex-wrap:wrap" id="avatarPicker"></div><div style="display:flex;gap:8px"><button class="btn good" style="flex:1" onclick="saveProfile()">حفظ</button><button class="btn ghost" style="flex:1" onclick="closeProfileModal()">إلغاء</button></div></div></div>
 <div class="banner-ad-slot" id="bannerAdSlot">مساحة إعلان بانر (320×50) — جاهزة لربط Google AdMob</div>
 <script>
-window.AndroidAdMob=window.AndroidAdMob||{showBanner(){const e=document.getElementById("bannerAdSlot");if(e)e.style.display="flex"},hideBanner(){const e=document.getElementById("bannerAdSlot");if(e)e.style.display="none"},showInterstitial(done){showToast("📺 إعلان بيني (محاكاة)");setTimeout(()=>{if(typeof done==="function")done()},300)},showRewarded(reward){showToast("🎬 إعلان مكافأة مكتمل!");setTimeout(()=>{if(typeof reward==="function")reward()},300)}};
+window.__qcPendingReward=null;
+window.__qcRewardEarned=()=>{const fn=window.__qcPendingReward;window.__qcPendingReward=null;if(typeof fn==="function")fn()};
+window.__qcRewardUnavailable=()=>{window.__qcPendingReward=null;showToast("الإعلان غير متاح الآن، حاول لاحقاً")};
+window.__qcInterstitialDone=()=>{};
+window.AndroidAdMob={
+ showBanner(){if(window.NativeAdMob)NativeAdMob.showBanner()},
+ hideBanner(){if(window.NativeAdMob)NativeAdMob.hideBanner()},
+ showInterstitial(done){if(window.NativeAdMob)NativeAdMob.showInterstitial();else if(typeof done==="function")done()},
+ showRewarded(reward){if(!window.NativeAdMob){showToast("الإعلانات متاحة داخل تطبيق Android فقط");return}window.__qcPendingReward=reward;NativeAdMob.showRewarded()}
+};
+const qcWebBanner=document.getElementById("bannerAdSlot");if(qcWebBanner)qcWebBanner.style.display="none";
 const AudioEngine=(()=>{let ctx=null;function getCtx(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ctx=new AC()}if(ctx&&ctx.state==="suspended")ctx.resume().catch(()=>{});return ctx}function tone(freq=440,dur=.11,type="sine",vol=.12){const c=getCtx();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,c.currentTime);g.gain.setValueAtTime(vol,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur)}return{tap:()=>tone(520,.06,"triangle",.09),good:()=>{tone(660,.08,"sine",.12);setTimeout(()=>tone(880,.1,"sine",.12),70)},bad:()=>tone(190,.18,"sawtooth",.13),win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.13,"triangle",.13),i*95))}})();
 const STORAGE_KEY="arcade_hub_pro_v1",AVATARS=["😎","🔥","⚡","👑","🎯","🦁","🤖","💎"];
 const GAMES_CATALOG=[{id:"reflex",name:"سرعة رد الفعل",ico:"⚡",desc:"اضغط الأخضر والذهبي وتجنب القنابل الحمراء.",timed:true},{id:"math",name:"الحساب السريع",ico:"🧮",desc:"حل المعادلات بأقصى سرعة مع زيادة الصعوبة.",timed:true},{id:"memory",name:"الذاكرة الخاطفة",ico:"🧠",desc:"احفظ تسلسل الألوان والأصوات وأعده بدقة.",timed:true},{id:"stroop",name:"خدعة الألوان",ico:"🎨",desc:"اختر لون النص الحقيقي وليس الكلمة المكتوبة!",timed:true},{id:"numbers",name:"سباق الأرقام",ico:"🔢",desc:"اضغط الأرقام من 1 إلى 16 بالترتيب بأسرع وقت.",timed:true}];
