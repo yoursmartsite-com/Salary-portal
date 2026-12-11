@@ -27,8 +27,8 @@ public class MainActivity extends Activity {
     private RewardedAd rewarded;
 
     // Google sample IDs are used only until the real Interstitial and Rewarded IDs are supplied.
-    private static final String INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712";
-    private static final String REWARDED_ID = "ca-app-pub-3940256099942544/5224354917";
+    private static final String INTERSTITIAL_ID = "ca-app-pub-5302844085185120/7322168699";
+    private static final String REWARDED_ID = "ca-app-pub-5302844085185120/3769936496";
     private static final String BANNER_ID = "ca-app-pub-5302844085185120/8092324888";
     private static final String GAME_URL = "https://yoursmartsite-com.github.io/Salary-portal/arcade/";
 
