@@ -1,0 +1,36 @@
+name: Build Quick Challenges Pro Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'quick-challenges-android/**'
+      - '.github/workflows/build-quick-challenges-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install Android SDK and Gradle
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          curl -L --retry 3 -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+      - name: Build APK
+        run: /tmp/gradle-8.9/bin/gradle --no-daemon --project-dir quick-challenges-android assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quick-challenges-pro-debug-apk
+          path: quick-challenges-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
