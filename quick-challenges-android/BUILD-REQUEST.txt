@@ -1,0 +1,5 @@
+Build requested for Quick Challenges. Pro Android APK.
+AdMob App ID: ca-app-pub-5302844085185120~5133767860
+Banner: ca-app-pub-5302844085185120/8092324888
+Interstitial: ca-app-pub-5302844085185120/7322168699
+Rewarded: ca-app-pub-5302844085185120/3769936496
