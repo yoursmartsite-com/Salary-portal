@@ -4,15 +4,128 @@ import { getDatabase, ref, set, get, query, orderByChild, limitToLast } from "ht
 import { firebaseConfig } from "./firebase-config.js";
 
 const statusEl = () => document.getElementById("cloudStatus");
-function status(message, color="#94a3b8") { const el=statusEl(); if(el){el.textContent=message;el.style.color=color;} }
-let uid=null, db=null, queued=null, saving=false;
-const app=initializeApp(firebaseConfig,"arcade-independent");
-const auth=getAuth(app);
-db=getDatabase(app);
-function publicPlayer(s){return {name:String(s.name||"لاعب").slice(0,18),avatar:String(s.avatar||"😎"),level:Number(s.level)||1,bestScore:Object.values(s.bestScores||{}).reduce((a,b)=>Math.max(a,Number(b)||0),0),roundsPlayed:Number(s.roundsPlayed)||0,updatedAt:Date.now()};}
-async function flush(){if(!uid||!queued||saving)return;saving=true;const snapshot=queued;queued=null;try{const p=publicPlayer(snapshot);await set(ref(db,"arcade/playerPrivate/"+uid),snapshot);await set(ref(db,"arcade/leaderboard/"+uid),p);status("متصل — تمت المزامنة"," #22c55e");}catch(e){console.error("Arcade Firebase save:",e);status("السحابة رفضت الحفظ — راجع قواعد RTDB"," #f59e0b");}finally{saving=false;if(queued)flush();}}
-function save(state){queued=JSON.parse(JSON.stringify(state));flush();}
-window.ArcadeCloud={save,loadLeaderboard};
-onAuthStateChanged(auth,user=>{if(user){uid=user.uid;status("تم تسجيل الدخول — جارٍ مزامنة بياناتك");flush();loadLeaderboard();}else{uid=null;status("جارٍ تسجيل الدخول…");}});
-signInAnonymously(auth).catch(e=>{console.error("Arcade Firebase auth:",e);status(e.code==="auth/operation-not-allowed"?"فعّل Anonymous في Firebase Authentication":"تعذر تسجيل الدخول إلى Firebase"," #ef4444");});
-async function loadLeaderboard(){try{const q=query(ref(db,"arcade/leaderboard"),orderByChild("bestScore"),limitToLast(30));const snap=await get(q);if(!snap.exists())return;const rows=Object.values(snap.val()||{}).sort((a,b)=>(b.bestScore||0)-(a.bestScore||0));const list=document.getElementById("leaderboardList");if(!list)return;list.innerHTML="";rows.forEach((p,i)=>{const div=document.createElement("div");div.className="row-item";div.innerHTML='<div class="row-info"><div class="row-title"></div><div class="row-sub"></div></div><div class="pill gold"></div>';div.querySelector(".row-title").textContent="#"+(i+1)+" — "+(p.name||"لاعب");div.querySelector(".row-sub").textContent="المستوى "+(p.level||1);div.querySelector(".pill").textContent=(p.bestScore||0)+" نقطة";list.appendChild(div);});}catch(e){console.error("Arcade leaderboard:",e);status("تعذر قراءة المتصدرين — راجع قواعد RTDB"," #f59e0b");}}
+function status(message, color = "#94a3b8") {
+  const el = statusEl();
+  if (el) { el.textContent = message; el.style.color = color; }
+}
+
+const required = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"];
+const configReady = firebaseConfig &&
+  required.every(key => typeof firebaseConfig[key] === "string" && firebaseConfig[key].trim()) &&
+  firebaseConfig.projectId !== "play-with-friends-com";
+
+if (!configReady) {
+  // لا تتصل بقاعدة لمّة بالخطأ. اللعب الفردي والحفظ المحلي يظلان يعملان.
+  status("اللعب الفردي يعمل — يلزم ربط Firebase مستقل لتفعيل المتصدرين والمزامنة", "#fbbf24");
+} else {
+  let uid = null;
+  let queued = null;
+  let saving = false;
+  const app = initializeApp(firebaseConfig, "quick-challenges-pro");
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  function publicPlayer(state) {
+    const scores = state.bestScores && typeof state.bestScores === "object" ? state.bestScores : {};
+    return {
+      name: String(state.name || "لاعب").slice(0, 18),
+      avatar: String(state.avatar || "😎").slice(0, 8),
+      level: Math.max(1, Number(state.level) || 1),
+      bestScore: Object.values(scores).reduce((max, value) => Math.max(max, Number(value) || 0), 0),
+      roundsPlayed: Math.max(0, Number(state.roundsPlayed) || 0),
+      updatedAt: Date.now()
+    };
+  }
+
+  async function flush() {
+    if (!uid || !queued || saving) return;
+    saving = true;
+    const snapshot = queued;
+    queued = null;
+    try {
+      const player = publicPlayer(snapshot);
+      await Promise.all([
+        set(ref(db, "arcade/playerPrivate/" + uid), snapshot),
+        set(ref(db, "arcade/leaderboard/" + uid), player)
+      ]);
+      status("متصل — تمت مزامنة بياناتك", "#22c55e");
+    } catch (error) {
+      console.error("Quick Challenges Firebase save:", error);
+      if (!queued) queued = snapshot;
+      status("تعذر الحفظ السحابي — راجع قواعد Firebase", "#f59e0b");
+    } finally {
+      saving = false;
+      // لا نكرر المحاولة بلا نهاية عند رفض الصلاحيات؛ تُعاد مع الحفظ التالي.
+      if (queued && uid && queued !== snapshot) flush();
+    }
+  }
+
+  function save(state) {
+    try {
+      queued = JSON.parse(JSON.stringify(state));
+      flush();
+    } catch (error) {
+      console.error("Quick Challenges state serialization:", error);
+      status("تعذر تجهيز بيانات المزامنة", "#ef4444");
+    }
+  }
+
+  async function loadLeaderboard() {
+    try {
+      const leaderboardQuery = query(
+        ref(db, "arcade/leaderboard"),
+        orderByChild("bestScore"),
+        limitToLast(30)
+      );
+      const snapshot = await get(leaderboardQuery);
+      const list = document.getElementById("leaderboardList");
+      if (!list) return;
+      if (!snapshot.exists()) {
+        list.innerHTML = '<div class="row-item"><div class="row-info"><div class="row-title">لسه مفيش نتائج</div><div class="row-sub">كن أول لاعب يظهر في المتصدرين.</div></div></div>';
+        return;
+      }
+      const rows = Object.values(snapshot.val() || {})
+        .sort((a, b) => (Number(b.bestScore) || 0) - (Number(a.bestScore) || 0));
+      list.innerHTML = "";
+      rows.forEach((player, index) => {
+        const item = document.createElement("div");
+        item.className = "row-item";
+        item.innerHTML = '<div class="row-info"><div class="row-title"></div><div class="row-sub"></div></div><div class="pill gold"></div>';
+        item.querySelector(".row-title").textContent = "#" + (index + 1) + " — " + String(player.name || "لاعب").slice(0, 18);
+        item.querySelector(".row-sub").textContent = "المستوى " + (Number(player.level) || 1);
+        item.querySelector(".pill").textContent = (Number(player.bestScore) || 0) + " نقطة";
+        list.appendChild(item);
+      });
+    } catch (error) {
+      console.error("Quick Challenges leaderboard:", error);
+      status("تعذر تحميل المتصدرين — راجع قواعد Firebase", "#f59e0b");
+    }
+  }
+
+  window.ArcadeCloud = { save, loadLeaderboard };
+
+  onAuthStateChanged(auth, user => {
+    if (!user) {
+      uid = null;
+      status("جارٍ تسجيل الدخول للسحابة…");
+      return;
+    }
+    uid = user.uid;
+    status("تم تسجيل الدخول — جارٍ مزامنة بياناتك");
+    flush();
+    loadLeaderboard();
+  }, error => {
+    console.error("Quick Challenges Firebase auth state:", error);
+    status("تعذر التحقق من تسجيل الدخول إلى Firebase", "#ef4444");
+  });
+
+  signInAnonymously(auth).catch(error => {
+    console.error("Quick Challenges anonymous auth:", error);
+    status(
+      error.code === "auth/operation-not-allowed"
+        ? "فعّل تسجيل الدخول المجهول Anonymous في Firebase Authentication"
+        : "تعذر تسجيل الدخول إلى Firebase — راجع إعدادات المشروع",
+      "#ef4444"
+    );
+  });
+}
