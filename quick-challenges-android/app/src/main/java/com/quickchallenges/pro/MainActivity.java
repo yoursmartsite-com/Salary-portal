@@ -97,8 +97,20 @@ public class MainActivity extends Activity {
         }
     }
     @Override public void onBackPressed() {
-        if (webView != null) webView.evaluateJavascript("if(typeof exitGame==='function'&&activeGameId){exitGame()}else if(typeof closeResultAndHub==='function'&&document.getElementById('resultModal').classList.contains('open')){closeResultAndHub()}else{history.back()}", null);
-        else super.onBackPressed();
+        if (webView == null) { super.onBackPressed(); return; }
+        webView.evaluateJavascript(
+            "(function(){" +
+            "var result=document.getElementById('resultModal');" +
+            "if(result&&result.classList.contains('open')){if(typeof closeResultAndHub==='function')closeResultAndHub();else result.classList.remove('open');return 'handled';}" +
+            "var profile=document.getElementById('profileModal');" +
+            "if(profile&&profile.classList.contains('open')){if(typeof closeProfileModal==='function')closeProfileModal();else profile.classList.remove('open');return 'handled';}" +
+            "if(typeof activeGameId!=='undefined'&&activeGameId&&typeof exitGame==='function'){exitGame();return 'handled';}" +
+            "var current=document.querySelector('.nav-tabs .tab-btn.active');" +
+            "if(current&&current.dataset.tab!=='games'&&typeof switchTab==='function'){switchTab('games');return 'handled';}" +
+            "return 'finish';" +
+            "})()",
+            value -> { if ("\"finish\"".equals(value)) MainActivity.super.onBackPressed(); }
+        );
     }
     @Override protected void onPause() { if (banner != null) banner.pause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); if (banner != null) banner.resume(); }
