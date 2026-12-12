@@ -1,0 +1,13 @@
+{
+  "name": "نور المسلم",
+  "short_name": "نور المسلم",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071713",
+  "theme_color": "#071713",
+  "description": "المصحف الشريف والتلاوة ومواقيت الصلاة والقبلة والحفظ والأذكار",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
