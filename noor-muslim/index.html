@@ -147,7 +147,7 @@ async function loadPracticeVerse(){
  try{
   const [quran,wordResponse]=await Promise.all([
    api('/ayah/'+s+':'+n),
-   fetch('https://api.quran.com/api/v4/verses/by_key/'+s+':'+n+'?words=true&word_fields=audio_url')
+   fetch('https://api.quran.com/api/v4/verses/by_key/'+s+':'+n+'?words=true&word_fields=audio_url,text_uthmani')
   ]);
   if(!wordResponse.ok)throw new Error('تعذر تحميل ملفات نطق الكلمات ('+wordResponse.status+')');
   const payload=await wordResponse.json(),verse=payload.verse||payload;
