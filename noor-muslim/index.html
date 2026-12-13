@@ -115,7 +115,10 @@ let store=loadStore();
 function persist(){localStorage.setItem(KEY,JSON.stringify(store))}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>e.style.display='none',3000)}
 function arabicNum(n){return Number(n).toLocaleString('ar-EG')}
-function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='quran'&&!state.pageData)loadPage(state.page);if(id==='memorize')renderMem();if(id==='qibla'&&state.location)calculateQibla();window.scrollTo({top:0,behavior:'smooth'})}
+let currentView='home';
+function renderView(id){const target=document.getElementById(id);if(!target)return;currentView=id;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='quran'&&!state.pageData)loadPage(state.page);if(id==='memorize')renderMem();if(id==='qibla'&&state.location)calculateQibla();window.scrollTo({top:0,behavior:'smooth'})}
+function showView(id,fromHistory=false){if(!document.getElementById(id))return;if(!fromHistory&&id!==currentView){try{history.pushState({noorView:id},'',location.pathname+location.search+'#'+id)}catch(e){}}renderView(id)}
+window.addEventListener('popstate',e=>{const id=e.state&&e.state.noorView;if(id&&document.getElementById(id)){renderView(id);return}renderView('home')});
 function openSettings(){showView('settings')}
 function closeSettings(){document.getElementById('settingsModal').classList.remove('show')}
 function toggleSurahIndex(){const e=document.getElementById('surahIndex');e.style.display=e.style.display==='none'?'block':'none';if(state.surahs.length)renderSurahIndex();else loadSurahs()}
