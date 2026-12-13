@@ -170,7 +170,7 @@ function playPracticeWord(i){
  document.querySelectorAll('.practice-word.active').forEach(x=>x.classList.remove('active'));
  const el=document.querySelector('[data-practice-word="'+i+'"]');if(el)el.classList.add('active');
  if(!w.audio_url){document.getElementById('practiceStatus').textContent='الصوت المنفرد غير متاح لهذه الكلمة؛ يمكنك تشغيل الآية كاملة.';return}
- const url=new URL(String(w.audio_url).replace(/^\\/+/,''),'https://audio.qurancdn.com/').href;
+ const url=new URL(String(w.audio_url).replace(/^\/+/, ''),'https://audio.qurancdn.com/').href;
  playPracticeAudio(url,'الكلمة '+(i+1)+' · '+(w.text_uthmani||''),Number(document.getElementById('practiceRepeat').value));
 }
 function playPracticeLine(){
