@@ -701,17 +701,28 @@
     });
 
     installButton.addEventListener('click', async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        installButton.hidden = true;
-        installHint.textContent = 'يمكنك فتح تحويشة من شاشة التطبيقات';
-      } else if (window.matchMedia('(display-mode: standalone)').matches) {
-        installHint.textContent = 'تطبيق تحويشة مثبت بالفعل على جهازك';
-      } else {
-        installHint.textContent = 'من قائمة Chrome ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»';
+      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+        alert('تطبيق تحويشة مثبت بالفعل على جهازك 🌿');
+        return;
       }
+      if (deferredInstallPrompt) {
+        try {
+          await deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            installHint.textContent = 'تم طلب تثبيت تحويشة. ستجد التطبيق على شاشة جهازك.';
+            installButton.textContent = '✓ تم طلب التثبيت';
+          } else {
+            installHint.textContent = 'لم يتم التثبيت. يمكنك الضغط على الزر مرة أخرى.';
+          }
+        } catch (error) {
+          alert('لتثبيت تحويشة: افتح قائمة Chrome ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+        } finally {
+          deferredInstallPrompt = null;
+        }
+        return;
+      }
+      alert('لتثبيت تطبيق تحويشة على هاتفك:\n\n1) افتح الصفحة في متصفح Google Chrome.\n2) اضغط على قائمة ⋮ أعلى المتصفح.\n3) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n4) اضغط تثبيت.\n\nإذا لم يظهر الخيار، افتح رابط التطبيق مباشرة في Chrome ثم أعد المحاولة.');
     });
 
     if ('serviceWorker' in navigator) {
