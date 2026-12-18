@@ -1,0 +1,58 @@
+name: Build Tahweesha Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'hesabna/index.html'
+      - 'hesabna-android/**'
+      - '.github/workflows/build-tahweesha-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle --no-daemon -p hesabna-android clean assembleDebug
+
+      - name: Prepare direct-download APK
+        run: cp hesabna-android/app/build/outputs/apk/debug/app-debug.apk Tahweesha.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tahweesha-Android-APK
+          path: Tahweesha.apk
+          retention-days: 30
+
+      - name: Publish latest APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tahweesha-android-latest
+          name: Tahweesha Android - Latest
+          make_latest: false
+          files: Tahweesha.apk
+          overwrite_files: true
