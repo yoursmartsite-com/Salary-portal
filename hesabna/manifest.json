@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "تحويشة",
+  "short_name": "تحويشة",
+  "description": "برنامج متابعة التحويشة والدفعات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0fdf4",
+  "theme_color": "#047857",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
