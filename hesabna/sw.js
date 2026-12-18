@@ -1,12 +1,12 @@
-const CACHE_NAME = 'gameyati-app-v1';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/app-icon.svg'];
+const CACHE_NAME = 'tahweesha-app-v2';
+const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith('gameyati-app-') && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => (key.startsWith('gameyati-app-') || key.startsWith('tahweesha-app-')) && key !== CACHE_NAME).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
