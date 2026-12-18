@@ -3,1198 +3,668 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>جمعيتي | المنصة الرقمية لإدارة الجمعيات</title>
+  <title>برنامج تحويشة</title>
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #d1fae5;
+      --bg: #f0fdf4;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
 
-  <!-- Google Fonts: Cairo -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    body {
+      background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+    }
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Cairo', 'sans-serif'],
-          }
-        }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* بطاقات الملخص */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .summary-card.total {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border: none;
+    }
+
+    .summary-card .label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .summary-card.total .label {
+      color: #d1fae5;
+    }
+
+    .summary-card .value {
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+
+    /* الكروت العامة */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    /* نموذج الإضافة */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1.2fr auto;
+      gap: 10px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      transition: 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-soft {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 7px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-soft:hover {
+      background: #a7f3d0;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-outline:hover {
+      background: #f9fafb;
+    }
+
+    .btn-danger {
+      background: var(--danger-light);
+      color: var(--danger);
+      padding: 7px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    /* شريط الأدوات */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    /* الجدول */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+
+    thead th {
+      text-align: right;
+      background: #f9fafb;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 14px;
+      border-bottom: 1px solid #f3f4f6;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .amount-badge {
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 1.05rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+    }
+
+    /* النوافذ المنبثقة */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.15rem;
+    }
+
+    .close-btn {
+      background: transparent;
+      font-size: 1.3rem;
+      padding: 4px 8px;
+      color: var(--muted);
+    }
+
+    .history-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f9fafb;
+    }
+
+    .history-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      header h1 {
+        font-size: 1.6rem;
       }
     }
-  </script>
-
-  <style>
-    body {
-      font-family: 'Cairo', sans-serif;
-      background-color: #f8fafc;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes slideUp {
-      from { transform: translateY(20px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .animate-slide-up { animation: slideUp 0.2s ease-out forwards; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body>
+  <div class="container">
+    <header>
+      <h1>برنامج تحويشة</h1>
+      <p>سجّل الأسماء والمبالغ المدفوعة وتابع الإجمالي الكلي بكل سهولة</p>
+    </header>
 
-  <!-- Auth Screen (Shown when not logged in) -->
-  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8 space-y-6 animate-slide-up">
-      <div class="text-center space-y-2">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-2xl flex items-center justify-center mx-auto shadow-lg shadow-emerald-200">
-          ج
-        </div>
-        <h1 class="text-xl font-black text-slate-900">جمعيتي</h1>
-        <p class="text-xs text-slate-500">إدارة الجمعيات المالية وسداد الأقساط إلكترونياً</p>
+    <!-- ملخص الأرقام -->
+    <section class="summary-grid">
+      <div class="summary-card total">
+        <div class="label">إجمالي التحويشة</div>
+        <div class="value" id="totalAmount">0 ج.م</div>
       </div>
-
-      <!-- Auth Mode Switcher -->
-      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl">
-        <button type="button" id="tab-login" onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-xs transition">
-          تسجيل الدخول
-        </button>
-        <button type="button" id="tab-register" onclick="setAuthMode('register')" class="py-2 rounded-xl text-xs font-extrabold text-slate-500 transition">
-          إنشاء حساب جديد
-        </button>
+      <div class="summary-card">
+        <div class="label">عدد المشتركين</div>
+        <div class="value" id="membersCount">0</div>
       </div>
+      <div class="summary-card">
+        <div class="label">عدد الدفعات</div>
+        <div class="value" id="paymentsCount">0</div>
+      </div>
+    </section>
 
-      <!-- Login Form -->
-      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف</label>
-          <input type="tel" id="login-phone" required placeholder="01xxxxxxxxx" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:border-emerald-600" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
-          <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:border-emerald-600" />
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-md shadow-emerald-200 transition">
-          دخول إلى الحساب
-        </button>
+    <!-- نموذج إضافة دفعة جديدة -->
+    <section class="card">
+      <div class="card-title">إضافة دفعة جديدة (يدمج الرصيد تلقائياً عند تكرار الاسم)</div>
+      <form id="addForm" class="form-grid" autocomplete="off">
+        <input type="text" id="nameInput" placeholder="الاسم (مثال: أحمد محمد)" required list="namesList" />
+        <datalist id="namesList"></datalist>
+        <input type="number" id="amountInput" placeholder="المبلغ" min="0.01" step="0.01" required />
+        <input type="text" id="noteInput" placeholder="ملاحظة (اختياري)" />
+        <button type="submit" class="btn-primary">+ حفظ الدفعة</button>
       </form>
+    </section>
 
-      <!-- Register Form -->
-      <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل</label>
-          <input type="text" id="reg-name" required placeholder="اكتب اسمك الثلاثي" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:border-emerald-600" />
+    <!-- قائمة المشتركين -->
+    <section class="card">
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="ابحث بالاسم..." />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف</label>
-          <input type="tel" id="reg-phone" required placeholder="01xxxxxxxxx" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:border-emerald-600" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">الرقم القومي (اختياري)</label>
-          <input type="text" id="reg-nid" maxlength="14" placeholder="14 رقم" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:border-emerald-600" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
-          <input type="password" id="reg-password" required minlength="4" placeholder="اختر كلمة مرور" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:border-emerald-600" />
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-md transition">
-          إنشاء الحساب والبدء
-        </button>
-      </form>
-
-      <div class="pt-3 border-t border-slate-100 text-center text-[11px] text-slate-400">
-        رقم محفظة اتصالات كاش: <strong dir="ltr" class="font-mono text-slate-600">01113697278</strong>
+        <button class="btn-danger" id="clearAllBtn">مسح الكل</button>
       </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الاسم</th>
+              <th>عدد الدفعات</th>
+              <th>إجمالي المدفوع</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="membersTable"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state">
+        لا توجد بيانات بعد. ابدأ بإضافة أول اسم ومبلغ من النموذج بالأعلى.
+      </div>
+    </section>
+  </div>
+
+  <!-- نافذة إضافة دفعة سريعة لشخص موجود -->
+  <div class="modal-backdrop" id="quickAddModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="quickAddTitle">إضافة دفعة</h3>
+        <button class="close-btn" onclick="closeModal('quickAddModal')">&times;</button>
+      </div>
+      <form id="quickAddForm" class="modal-form">
+        <input type="hidden" id="quickAddMemberId" />
+        <input type="number" id="quickAmountInput" placeholder="المبلغ المضاف" min="0.01" step="0.01" required />
+        <input type="text" id="quickNoteInput" placeholder="ملاحظة (اختياري)" />
+        <button type="submit" class="btn-primary">إضافة للمجموع</button>
+      </form>
     </div>
   </div>
 
-  <!-- Main App Shell (Shown when logged in) -->
-  <div id="app-shell" class="hidden min-h-screen flex flex-col">
-    <!-- Top Header -->
-    <header class="sticky top-0 bg-white/95 backdrop-blur-md border-b border-slate-200/80 z-20">
-      <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-lg flex items-center justify-center shadow-sm">
-            ج
-          </div>
-          <div>
-            <p class="text-[11px] text-slate-400 font-semibold">مرحباً،</p>
-            <h1 id="header-user-name" class="text-sm font-extrabold text-slate-900"></h1>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button onclick="openCalculatorModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
-            <i data-lucide="calculator" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">الحاسبة</span>
-          </button>
-          <button onclick="openNotificationsModal()" class="relative p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-            <i data-lucide="bell" class="w-4 h-4"></i>
-            <span id="notif-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full"></span>
-          </button>
-          <button onclick="logoutUser()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center gap-1 transition">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">خروج</span>
-          </button>
-        </div>
+  <!-- نافذة سجل الدفعات -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="historyTitle">سجل الدفعات</h3>
+        <button class="close-btn" onclick="closeModal('historyModal')">&times;</button>
       </div>
-    </header>
-
-    <!-- Main Content -->
-    <main id="main-content" class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 pb-24"></main>
-
-    <!-- Bottom Navigation -->
-    <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-20">
-      <div class="max-w-3xl mx-auto px-2 py-2 flex justify-around items-center">
-        <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-emerald-600 font-bold transition">
-          <i data-lucide="home" class="w-5 h-5"></i>
-          <span class="text-[11px]">الرئيسية</span>
-        </button>
-        <button onclick="switchTab('explore')" data-tab="explore" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 font-semibold transition">
-          <i data-lucide="compass" class="w-5 h-5"></i>
-          <span class="text-[11px]">الجمعيات</span>
-        </button>
-        <button onclick="switchTab('create')" data-tab="create" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 font-semibold transition">
-          <i data-lucide="plus-circle" class="w-5 h-5"></i>
-          <span class="text-[11px]">إنشاء جمعية</span>
-        </button>
-        <button onclick="switchTab('wallet')" data-tab="wallet" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 font-semibold transition">
-          <i data-lucide="wallet" class="w-5 h-5"></i>
-          <span class="text-[11px]">المحفظة</span>
-        </button>
-        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 font-semibold transition">
-          <i data-lucide="user" class="w-5 h-5"></i>
-          <span class="text-[11px]">حسابي</span>
-        </button>
-      </div>
-    </nav>
-  </div>
-
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-20 inset-x-4 max-w-md mx-auto z-50 pointer-events-none flex flex-col gap-2"></div>
-
-  <!-- Modal Backdrop -->
-  <div id="modal-backdrop" onclick="closeModal(event)" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-center justify-center p-4">
-    <div id="modal-sheet" onclick="event.stopPropagation()" class="w-full max-w-md bg-white rounded-3xl p-6 max-h-[88vh] overflow-y-auto no-scrollbar animate-slide-up shadow-2xl"></div>
+      <div class="history-list" id="historyList"></div>
+    </div>
   </div>
 
   <script>
-    // ==========================================
-    // 1. PAYMENT TARGET & STORAGE KEYS
-    // ==========================================
-    const PAYMENT_TARGET = {
-      phone: "01113697278",
-      network: "محفظة اتصالات كاش"
-    };
+    const STORAGE_KEY = 'tahweesha_data_v1';
+    let members = loadData();
 
-    const STORAGE_KEYS = {
-      USERS: "gamiyati_users_v1",
-      SESSION: "gamiyati_session_v1",
-      DATA_PREFIX: "gamiyati_data_"
-    };
+    const addForm = document.getElementById('addForm');
+    const nameInput = document.getElementById('nameInput');
+    const amountInput = document.getElementById('amountInput');
+    const noteInput = document.getElementById('noteInput');
+    const searchInput = document.getElementById('searchInput');
+    const membersTable = document.getElementById('membersTable');
+    const emptyState = document.getElementById('emptyState');
+    const namesList = document.getElementById('namesList');
 
-    let currentUser = null;
-    let state = null;
-
-    // ==========================================
-    // 2. AUTHENTICATION & USER DATA MANAGEMENT
-    // ==========================================
-    function getUsers() {
-      return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || "[]");
-    }
-
-    function saveUsers(users) {
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-    }
-
-    function getDefaultUserState(user) {
-      return {
-        currentTab: 'home',
-        selectedGroupId: null,
-        detailSubTab: 'schedule',
-        walletBalance: 0,
-        creditScore: 700,
-        user: {
-          name: user.name,
-          phone: user.phone,
-          nationalId: user.nationalId || "غير مسجل",
-          createdAt: user.createdAt
-        },
-        notifications: [
-          {
-            id: Date.now(),
-            title: "مرحباً بك في جمعيتي",
-            desc: `تم تفعيل حسابك. رقم التحويل المعتمد للأقساط والشحن هو ${PAYMENT_TARGET.phone}`,
-            time: "الآن",
-            unread: true
-          }
-        ],
-        myGroups: [],
-        availableGroups: [
-          {
-            id: "pub-101",
-            title: "جمعية 20 ألف (10 شهور)",
-            totalAmount: 20000,
-            monthlyInstallment: 2000,
-            duration: 10,
-            startDate: "الشهر القادم",
-            takenTurns: [1, 4],
-            membersCount: 2
-          },
-          {
-            id: "pub-102",
-            title: "جمعية 30 ألف (6 شهور)",
-            totalAmount: 30000,
-            monthlyInstallment: 5000,
-            duration: 6,
-            startDate: "الشهر القادم",
-            takenTurns: [2],
-            membersCount: 1
-          },
-          {
-            id: "pub-103",
-            title: "جمعية 12 ألف (6 شهور)",
-            totalAmount: 12000,
-            monthlyInstallment: 2000,
-            duration: 6,
-            startDate: "الشهر القادم",
-            takenTurns: [],
-            membersCount: 0
-          }
-        ],
-        transactions: []
-      };
-    }
-
-    function loadUserState(phone) {
-      const raw = localStorage.getItem(STORAGE_KEYS.DATA_PREFIX + phone);
-      if (raw) return JSON.parse(raw);
-      const users = getUsers();
-      const u = users.find(item => item.phone === phone);
-      const fresh = getDefaultUserState(u);
-      saveUserState(phone, fresh);
-      return fresh;
-    }
-
-    function saveUserState(phone, dataObj) {
-      localStorage.setItem(STORAGE_KEYS.DATA_PREFIX + phone, JSON.stringify(dataObj));
-    }
-
-    function setAuthMode(mode) {
-      const isLogin = mode === 'login';
-      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
-      document.getElementById('register-form').classList.toggle('hidden', isLogin);
-
-      document.getElementById('tab-login').className = isLogin
-        ? "py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-xs transition"
-        : "py-2 rounded-xl text-xs font-extrabold text-slate-500 transition";
-      document.getElementById('tab-register').className = !isLogin
-        ? "py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-xs transition"
-        : "py-2 rounded-xl text-xs font-extrabold text-slate-500 transition";
-    }
-
-    function handleRegister(e) {
-      e.preventDefault();
-      const name = document.getElementById('reg-name').value.trim();
-      const phone = document.getElementById('reg-phone').value.trim();
-      const nationalId = document.getElementById('reg-nid').value.trim();
-      const password = document.getElementById('reg-password').value;
-
-      const users = getUsers();
-      if (users.some(u => u.phone === phone)) {
-        showToast("رقم الهاتف مسجل بالفعل، قم بتسجيل الدخول", "warning");
-        setAuthMode('login');
-        document.getElementById('login-phone').value = phone;
-        return;
-      }
-
-      const newUser = {
-        name,
-        phone,
-        nationalId,
-        password,
-        createdAt: new Date().toLocaleDateString('ar-EG')
-      };
-
-      users.push(newUser);
-      saveUsers(users);
-      localStorage.setItem(STORAGE_KEYS.SESSION, phone);
-      initSession(phone);
-      showToast("تم إنشاء الحساب بنجاح", "success");
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const phone = document.getElementById('login-phone').value.trim();
-      const password = document.getElementById('login-password').value;
-
-      const users = getUsers();
-      const found = users.find(u => u.phone === phone && u.password === password);
-      if (!found) {
-        showToast("بيانات الدخول غير صحيحة أو الحساب غير موجود", "warning");
-        return;
-      }
-
-      localStorage.setItem(STORAGE_KEYS.SESSION, phone);
-      initSession(phone);
-      showToast("تم تسجيل الدخول", "success");
-    }
-
-    function logoutUser() {
-      localStorage.removeItem(STORAGE_KEYS.SESSION);
-      currentUser = null;
-      state = null;
-      document.getElementById('app-shell').classList.add('hidden');
-      document.getElementById('auth-screen').classList.remove('hidden');
-    }
-
-    function initSession(phone) {
-      currentUser = phone;
-      state = loadUserState(phone);
-      document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-      document.getElementById('header-user-name').textContent = state.user.name;
-      updateNotifDot();
-      render();
-    }
-
-    // ==========================================
-    // 3. UI HELPERS
-    // ==========================================
-    const formatMoney = (num) => Number(num || 0).toLocaleString('ar-EG') + ' ج.م';
-
-    function persist() {
-      if (currentUser && state) {
-        saveUserState(currentUser, state);
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
       }
     }
 
-    function copyTransferPhone() {
-      navigator.clipboard.writeText(PAYMENT_TARGET.phone).then(() => {
-        showToast(`تم نسخ الرقم ${PAYMENT_TARGET.phone}`, "success");
-      }).catch(() => {
-        showToast(`رقم التحويل: ${PAYMENT_TARGET.phone}`, "info");
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
+    }
+
+    function formatMoney(num) {
+      return Number(num).toLocaleString('ar-EG', {
+        maximumFractionDigits: 2
+      }) + ' ج.م';
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso);
+      return d.toLocaleString('ar-EG', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
       });
     }
 
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const styles = {
-        success: 'bg-emerald-900 text-white border-emerald-700',
-        warning: 'bg-amber-600 text-white border-amber-500',
-        info: 'bg-slate-800 text-white border-slate-700'
+    function getMemberTotal(member) {
+      return member.payments.reduce((sum, p) => sum + Number(p.amount), 0);
+    }
+
+    function addPayment(name, amount, note) {
+      const cleanName = name.trim();
+      const value = Number(amount);
+      if (!cleanName || !value || value <= 0) return;
+
+      const existing = members.find(
+        m => m.name.toLowerCase() === cleanName.toLowerCase()
+      );
+
+      const payment = {
+        id: Date.now() + Math.random().toString(16).slice(2),
+        amount: value,
+        note: (note || '').trim(),
+        date: new Date().toISOString()
       };
-      const el = document.createElement('div');
-      el.className = `${styles[type]} border px-4 py-3 rounded-2xl shadow-lg text-xs font-bold animate-slide-up`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s';
-        setTimeout(() => el.remove(), 250);
-      }, 2800);
-    }
 
-    function openModal(html) {
-      document.getElementById('modal-sheet').innerHTML = html;
-      document.getElementById('modal-backdrop').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeModal(e) {
-      if (!e || e.target.id === 'modal-backdrop') {
-        document.getElementById('modal-backdrop').classList.add('hidden');
-      }
-    }
-
-    function updateNotifDot() {
-      const hasUnread = state.notifications.some(n => n.unread);
-      document.getElementById('notif-dot').classList.toggle('hidden', !hasUnread);
-    }
-
-    function switchTab(tab) {
-      state.currentTab = tab;
-      state.selectedGroupId = null;
-      persist();
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('text-emerald-600', active);
-        btn.classList.toggle('font-bold', active);
-        btn.classList.toggle('text-slate-400', !active);
-        btn.classList.toggle('font-semibold', !active);
-      });
-      render();
-    }
-
-    // ==========================================
-    // 4. RENDER VIEWS
-    // ==========================================
-    function render() {
-      if (!state) return;
-      const main = document.getElementById('main-content');
-      if (state.selectedGroupId) {
-        main.innerHTML = renderGroupDetailView(state.selectedGroupId);
+      if (existing) {
+        existing.payments.unshift(payment);
       } else {
-        switch (state.currentTab) {
-          case 'home': main.innerHTML = renderHomeView(); break;
-          case 'explore': main.innerHTML = renderExploreView(); break;
-          case 'create': main.innerHTML = renderCreateView(); break;
-          case 'wallet': main.innerHTML = renderWalletView(); break;
-          case 'profile': main.innerHTML = renderProfileView(); break;
-        }
-      }
-      lucide.createIcons();
-    }
-
-    function renderHomeView() {
-      const totalPaid = state.myGroups.reduce((sum, g) => sum + (g.isCurrentPaid ? g.monthlyInstallment : 0), 0);
-      const totalTarget = state.myGroups.reduce((sum, g) => sum + g.totalAmount, 0);
-
-      return `
-        <div class="space-y-5">
-          <!-- Balance & Transfer Card -->
-          <div class="rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-800 p-5 sm:p-6 text-white shadow-lg space-y-4">
-            <div class="flex flex-wrap justify-between items-center gap-3">
-              <div>
-                <span class="text-xs text-emerald-100">رصيد المحفظة</span>
-                <h2 class="text-2xl sm:text-3xl font-black mt-0.5">${formatMoney(state.walletBalance)}</h2>
-              </div>
-              <button onclick="openTopUpModal()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i> شحن رصيد
-              </button>
-            </div>
-
-            <div class="bg-black/20 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-              <span>رقم التحويل الرسمي: <strong dir="ltr" class="font-mono text-white">${PAYMENT_TARGET.phone}</strong></span>
-              <button onclick="copyTransferPhone()" class="bg-emerald-500/40 hover:bg-emerald-500/60 px-2.5 py-1 rounded-lg font-bold flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ
-              </button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4 pt-2 border-t border-white/15">
-              <div>
-                <span class="text-[11px] text-emerald-200 block">مدفوعات الشهر الحالي</span>
-                <strong class="text-sm font-extrabold">${formatMoney(totalPaid)}</strong>
-              </div>
-              <div>
-                <span class="text-[11px] text-emerald-200 block">إجمالي قيمة جمعياتك</span>
-                <strong class="text-sm font-extrabold text-amber-300">${formatMoney(totalTarget)}</strong>
-              </div>
-            </div>
-          </div>
-
-          <!-- My Groups -->
-          <div class="space-y-3">
-            <div class="flex justify-between items-center">
-              <h3 class="text-base font-extrabold text-slate-900">جمعياتي (${state.myGroups.length})</h3>
-              <div class="flex gap-2">
-                <button onclick="switchTab('explore')" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl hover:bg-emerald-100 transition">انضمام لجمعية</button>
-                <button onclick="switchTab('create')" class="text-xs font-bold text-white bg-slate-900 px-3 py-1.5 rounded-xl hover:bg-slate-800 transition">إنشاء جمعية</button>
-              </div>
-            </div>
-
-            ${state.myGroups.length === 0 ? `
-              <div class="bg-white rounded-3xl border border-slate-200/80 p-8 text-center space-y-3">
-                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-                  <i data-lucide="layers" class="w-6 h-6"></i>
-                </div>
-                <h4 class="text-sm font-extrabold text-slate-800">لا توجد جمعيات مسجلة في حسابك حالياً</h4>
-                <p class="text-xs text-slate-500 max-w-xs mx-auto">يمكنك إنشاء جمعية جديدة لأعضائك أو الانضمام إلى جمعية متاحة واختيار دورك.</p>
-                <div class="flex justify-center gap-2 pt-2">
-                  <button onclick="switchTab('create')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">إنشاء جمعية</button>
-                  <button onclick="switchTab('explore')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">تصفح الجمعيات</button>
-                </div>
-              </div>
-            ` : `
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                ${state.myGroups.map(g => `
-                  <div onclick="openGroupDetail('${g.id}')" class="bg-white rounded-2xl p-4 border border-slate-200/80 hover:border-emerald-400 transition cursor-pointer space-y-3">
-                    <div class="flex justify-between items-start">
-                      <div>
-                        <span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md">${g.code}</span>
-                        <h4 class="text-sm font-extrabold text-slate-900 mt-1">${g.title}</h4>
-                      </div>
-                      <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700">
-                        دورك: ${g.myTurn}
-                      </span>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl text-center">
-                      <div>
-                        <span class="text-[10px] text-slate-400 block">القبض</span>
-                        <strong class="text-xs font-extrabold">${formatMoney(g.totalAmount)}</strong>
-                      </div>
-                      <div class="border-x border-slate-200">
-                        <span class="text-[10px] text-slate-400 block">القسط</span>
-                        <strong class="text-xs font-extrabold text-emerald-700">${formatMoney(g.monthlyInstallment)}</strong>
-                      </div>
-                      <div>
-                        <span class="text-[10px] text-slate-400 block">المدة</span>
-                        <strong class="text-xs font-extrabold">${g.duration} شهور</strong>
-                      </div>
-                    </div>
-
-                    <div class="flex justify-between items-center text-xs">
-                      <span class="font-bold ${g.isCurrentPaid ? 'text-emerald-600' : 'text-amber-600'}">
-                        ${g.isCurrentPaid ? 'قسط الشهر مسدد ✓' : 'قسط الشهر غير مسدد'}
-                      </span>
-                      <span class="text-slate-400 font-semibold">إدارة ←</span>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            `}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderExploreView() {
-      return `
-        <div class="space-y-4">
-          <div>
-            <h2 class="text-lg font-black text-slate-900">الجمعيات المتاحة للانضمام</h2>
-            <p class="text-xs text-slate-500">اختر الجمعية والدور المناسب لك</p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            ${state.availableGroups.map(pub => {
-              const availableTurns = [];
-              for (let t = 1; t <= pub.duration; t++) {
-                if (!pub.takenTurns.includes(t)) availableTurns.push(t);
-              }
-              return `
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-3">
-                  <div class="flex justify-between items-start">
-                    <h3 class="text-sm font-extrabold text-slate-900">${pub.title}</h3>
-                    <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-lg">
-                      متاح ${availableTurns.length} أدوار
-                    </span>
-                  </div>
-
-                  <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl text-xs">
-                    <div>
-                      <span class="text-[10px] text-slate-400 block">إجمالي القبض</span>
-                      <strong class="text-sm font-black text-emerald-700">${formatMoney(pub.totalAmount)}</strong>
-                    </div>
-                    <div class="text-left">
-                      <span class="text-[10px] text-slate-400 block">القسط الشهري</span>
-                      <strong class="font-extrabold text-slate-800">${formatMoney(pub.monthlyInstallment)}</strong>
-                    </div>
-                  </div>
-
-                  <button onclick="openJoinModal('${pub.id}')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
-                    اختيار الدور والانضمام
-                  </button>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderCreateView() {
-      return `
-        <div class="max-w-xl mx-auto space-y-4">
-          <div>
-            <h2 class="text-lg font-black text-slate-900">إنشاء جمعية جديدة</h2>
-            <p class="text-xs text-slate-500">حدد قيمة القسط وعدد الشهور وأضف الأعضاء</p>
-          </div>
-
-          <form onsubmit="handleCreateGroup(event)" class="bg-white rounded-3xl p-5 border border-slate-200/80 space-y-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">اسم الجمعية</label>
-              <input type="text" id="cg-title" required placeholder="مثال: جمعية الأصدقاء" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold focus:outline-none focus:border-emerald-600" />
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">القسط الشهري (ج.م)</label>
-                <input type="number" id="cg-installment" required min="100" step="100" value="1000" oninput="updateCreateTotal()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold focus:outline-none focus:border-emerald-600" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">عدد الأعضاء / الشهور</label>
-                <input type="number" id="cg-duration" required min="2" max="24" value="6" oninput="updateCreateTotal()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold focus:outline-none focus:border-emerald-600" />
-              </div>
-            </div>
-
-            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex justify-between items-center">
-              <span class="text-xs font-bold text-emerald-900">إجمالي القبض:</span>
-              <strong id="cg-total" class="text-base font-black text-emerald-700">6,000 ج.م</strong>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">دورك المطلوب (من 1 إلى عدد الشهور)</label>
-              <input type="number" id="cg-myturn" required min="1" value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold focus:outline-none focus:border-emerald-600" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">أسماء باقي الأعضاء (مفصولة بفاصلة)</label>
-              <textarea id="cg-members" rows="2" placeholder="مثال: محمود، كريم، منى..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-emerald-600"></textarea>
-            </div>
-
-            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
-              حفظ وإنشاء الجمعية
-            </button>
-          </form>
-        </div>
-      `;
-    }
-
-    function updateCreateTotal() {
-      const inst = Number(document.getElementById('cg-installment').value) || 0;
-      const dur = Number(document.getElementById('cg-duration').value) || 0;
-      document.getElementById('cg-total').textContent = formatMoney(inst * dur);
-      document.getElementById('cg-myturn').max = Math.max(1, dur);
-    }
-
-    function handleCreateGroup(e) {
-      e.preventDefault();
-      const title = document.getElementById('cg-title').value.trim();
-      const monthlyInstallment = Number(document.getElementById('cg-installment').value);
-      const duration = Number(document.getElementById('cg-duration').value);
-      let myTurn = Number(document.getElementById('cg-myturn').value) || 1;
-      if (myTurn < 1) myTurn = 1;
-      if (myTurn > duration) myTurn = duration;
-
-      const extraNames = document.getElementById('cg-members').value
-        .split(/[,،\n]/)
-        .map(n => n.trim())
-        .filter(Boolean);
-
-      const members = [];
-      let nameIdx = 0;
-      for (let turn = 1; turn <= duration; turn++) {
-        if (turn === myTurn) {
-          members.push({ turn, name: state.user.name + " (أنت)", paid: false, isMe: true });
-        } else {
-          const memberName = extraNames[nameIdx++] || `عضو ${turn}`;
-          members.push({ turn, name: memberName, paid: false, isMe: false });
-        }
-      }
-
-      const group = {
-        id: "grp-" + Date.now(),
-        code: "GM-" + Math.floor(1000 + Math.random() * 9000),
-        title,
-        monthlyInstallment,
-        duration,
-        totalAmount: monthlyInstallment * duration,
-        myTurn,
-        isCurrentPaid: false,
-        members,
-        messages: [
-          {
-            sender: "النظام",
-            text: `تم إنشاء الجمعية. التحويل للأقساط يتم على الرقم ${PAYMENT_TARGET.phone}`,
-            time: "الآن",
-            isMe: false
-          }
-        ]
-      };
-
-      state.myGroups.unshift(group);
-      persist();
-      showToast("تم إنشاء الجمعية", "success");
-      openGroupDetail(group.id);
-    }
-
-    function openGroupDetail(groupId) {
-      state.selectedGroupId = groupId;
-      state.detailSubTab = 'schedule';
-      persist();
-      render();
-    }
-
-    function renderGroupDetailView(groupId) {
-      const g = state.myGroups.find(item => item.id === groupId);
-      if (!g) return renderHomeView();
-
-      return `
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <button onclick="state.selectedGroupId=null; persist(); render();" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold flex items-center gap-1 hover:bg-slate-50">
-              <i data-lucide="arrow-right" class="w-4 h-4"></i> رجوع
-            </button>
-            <span class="text-xs font-bold text-slate-400">${g.code}</span>
-          </div>
-
-          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 space-y-4">
-            <div class="flex flex-wrap justify-between items-start gap-2">
-              <div>
-                <h2 class="text-base font-black text-slate-900">${g.title}</h2>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  القسط: <strong class="text-emerald-700">${formatMoney(g.monthlyInstallment)}</strong> •
-                  القبض: <strong>${formatMoney(g.totalAmount)}</strong> •
-                  دورك: <strong>الشهر ${g.myTurn}</strong>
-                </p>
-              </div>
-              ${!g.isCurrentPaid ? `
-                <button onclick="openPayModal('${g.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
-                  سداد القسط
-                </button>
-              ` : `
-                <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-extrabold">تم السداد ✓</span>
-              `}
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 bg-slate-200/70 p-1 rounded-2xl max-w-md">
-            <button onclick="state.detailSubTab='schedule'; render();" class="py-2 rounded-xl text-xs font-extrabold transition ${state.detailSubTab === 'schedule' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">
-              الأدوار والأعضاء
-            </button>
-            <button onclick="state.detailSubTab='chat'; render();" class="py-2 rounded-xl text-xs font-extrabold transition ${state.detailSubTab === 'chat' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">
-              الرسائل (${g.messages.length})
-            </button>
-          </div>
-
-          ${state.detailSubTab === 'schedule' ? `
-            <div class="space-y-2.5">
-              ${g.members.map(m => `
-                <div class="bg-white rounded-2xl p-3.5 border ${m.isMe ? 'border-emerald-400' : 'border-slate-200/80'} flex items-center justify-between">
-                  <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-xl bg-slate-900 text-white text-xs font-black flex items-center justify-center">
-                      ${m.turn}
-                    </div>
-                    <div>
-                      <h4 class="text-xs font-extrabold text-slate-900">${m.name}</h4>
-                      <span class="text-[11px] text-slate-400">دور القبض: الشهر ${m.turn}</span>
-                    </div>
-                  </div>
-                  <button onclick="toggleMemberPaid('${g.id}', ${m.turn})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${m.paid ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                    ${m.paid ? 'مسدد ✓' : 'تحديد كمسدد'}
-                  </button>
-                </div>
-              `).join('')}
-            </div>
-          ` : `
-            <div class="bg-white rounded-3xl border border-slate-200/80 p-4 space-y-3">
-              <div class="space-y-2.5 max-h-72 overflow-y-auto no-scrollbar">
-                ${g.messages.map(msg => `
-                  <div class="flex flex-col ${msg.isMe ? 'items-start' : 'items-end'}">
-                    <span class="text-[10px] text-slate-400 mb-0.5">${msg.sender} • ${msg.time}</span>
-                    <div class="px-3.5 py-2 rounded-2xl text-xs font-semibold max-w-[85%] ${msg.isMe ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-800'}">
-                      ${msg.text}
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-              <form onsubmit="sendGroupMessage(event, '${g.id}')" class="flex gap-2 pt-2 border-t border-slate-100">
-                <input type="text" id="chat-msg" required placeholder="اكتب رسالة..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-emerald-600" />
-                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">إرسال</button>
-              </form>
-            </div>
-          `}
-        </div>
-      `;
-    }
-
-    function toggleMemberPaid(groupId, turn) {
-      const g = state.myGroups.find(item => item.id === groupId);
-      if (!g) return;
-      const member = g.members.find(m => m.turn === turn);
-      if (!member) return;
-      member.paid = !member.paid;
-      if (member.isMe) g.isCurrentPaid = member.paid;
-      persist();
-      render();
-    }
-
-    function sendGroupMessage(e, groupId) {
-      e.preventDefault();
-      const input = document.getElementById('chat-msg');
-      const text = input.value.trim();
-      if (!text) return;
-      const g = state.myGroups.find(item => item.id === groupId);
-      g.messages.push({ sender: state.user.name, text, time: "الآن", isMe: true });
-      persist();
-      render();
-    }
-
-    function renderWalletView() {
-      return `
-        <div class="space-y-5">
-          <div class="bg-slate-900 rounded-3xl p-5 sm:p-6 text-white space-y-4">
-            <div class="flex justify-between items-center">
-              <span class="text-xs text-slate-400">رصيد المحفظة</span>
-              <i data-lucide="wallet" class="w-5 h-5 text-emerald-400"></i>
-            </div>
-            <h2 class="text-3xl font-black">${formatMoney(state.walletBalance)}</h2>
-
-            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-2">
-              <div>
-                <span class="text-[10px] text-emerald-400 font-bold block">رقم محفظة اتصالات كاش</span>
-                <strong dir="ltr" class="text-sm font-mono font-black tracking-wider">${PAYMENT_TARGET.phone}</strong>
-              </div>
-              <button onclick="copyTransferPhone()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ
-              </button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <button onclick="openTopUpModal()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold transition">
-                شحن الرصيد
-              </button>
-              <button onclick="openWithdrawModal()" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-extrabold transition">
-                سحب الرصيد
-              </button>
-            </div>
-          </div>
-
-          <div class="space-y-2.5">
-            <h3 class="text-sm font-extrabold text-slate-900">سجل العمليات</h3>
-            ${state.transactions.length === 0 ? `
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-6 text-center text-xs text-slate-400">
-                لا توجد عمليات مسجلة بعد
-              </div>
-            ` : state.transactions.map(tx => `
-              <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex items-center justify-between">
-                <div>
-                  <h4 class="text-xs font-extrabold text-slate-900">${tx.title}</h4>
-                  <span class="text-[11px] text-slate-400">${tx.date} • ${tx.method}</span>
-                </div>
-                <strong class="text-xs font-black ${tx.type === 'in' ? 'text-emerald-600' : 'text-rose-600'}">
-                  ${tx.type === 'in' ? '+' : '-'}${formatMoney(tx.amount)}
-                </strong>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderProfileView() {
-      return `
-        <div class="max-w-xl mx-auto space-y-4">
-          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 space-y-3">
-            <h2 class="text-base font-black text-slate-900">بيانات الحساب</h2>
-            <div class="divide-y divide-slate-100 text-xs">
-              <div class="py-2.5 flex justify-between">
-                <span class="text-slate-500">الاسم</span>
-                <strong class="font-extrabold">${state.user.name}</strong>
-              </div>
-              <div class="py-2.5 flex justify-between">
-                <span class="text-slate-500">رقم الهاتف</span>
-                <strong class="font-extrabold">${state.user.phone}</strong>
-              </div>
-              <div class="py-2.5 flex justify-between">
-                <span class="text-slate-500">الرقم القومي</span>
-                <strong class="font-extrabold">${state.user.nationalId}</strong>
-              </div>
-              <div class="py-2.5 flex justify-between">
-                <span class="text-slate-500">تاريخ التسجيل</span>
-                <strong class="font-extrabold">${state.user.createdAt}</strong>
-              </div>
-              <div class="py-2.5 flex justify-between">
-                <span class="text-slate-500">رقم التحويل المعتمد</span>
-                <button onclick="copyTransferPhone()" dir="ltr" class="font-mono font-black text-emerald-700 underline">${PAYMENT_TARGET.phone}</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // ==========================================
-    // 5. MODALS & ACTIONS
-    // ==========================================
-    function openPayModal(groupId) {
-      const g = state.myGroups.find(item => item.id === groupId);
-      if (!g) return;
-
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex justify-between items-center">
-            <h3 class="text-base font-black text-slate-900">سداد قسط: ${g.title}</h3>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-          </div>
-
-          <div class="bg-slate-50 rounded-2xl p-3.5">
-            <span class="text-xs text-slate-500 block">المبلغ المطلوب</span>
-            <strong class="text-xl font-black text-emerald-700">${formatMoney(g.monthlyInstallment)}</strong>
-          </div>
-
-          <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 space-y-2">
-            <span class="text-xs font-bold text-emerald-950 block">حوّل المبلغ على الرقم:</span>
-            <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-emerald-200">
-              <div>
-                <strong dir="ltr" class="text-sm font-mono font-black text-slate-900">${PAYMENT_TARGET.phone}</strong>
-                <p class="text-[10px] text-slate-500">${PAYMENT_TARGET.network}</p>
-              </div>
-              <button type="button" onclick="copyTransferPhone()" class="bg-emerald-600 text-white px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">رقم المرجع / ملاحظة التحويل</label>
-            <input type="text" id="pay-ref" placeholder="أدخل رقم العملية أو اسم المحوّل" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold focus:outline-none focus:border-emerald-600" />
-          </div>
-
-          <button onclick="confirmPay('${g.id}')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
-            تأكيد سداد ${formatMoney(g.monthlyInstallment)}
-          </button>
-        </div>
-      `);
-    }
-
-    function confirmPay(groupId) {
-      const g = state.myGroups.find(item => item.id === groupId);
-      if (!g) return;
-      const ref = document.getElementById('pay-ref').value.trim();
-
-      g.isCurrentPaid = true;
-      const me = g.members.find(m => m.isMe);
-      if (me) me.paid = true;
-
-      state.transactions.unshift({
-        id: "TX-" + Date.now(),
-        title: `سداد قسط ${g.title}`,
-        amount: g.monthlyInstallment,
-        type: "out",
-        date: new Date().toLocaleDateString('ar-EG'),
-        method: ref ? `تحويل لـ ${PAYMENT_TARGET.phone} (${ref})` : `تحويل لـ ${PAYMENT_TARGET.phone}`
-      });
-
-      persist();
-      closeModal();
-      showToast("تم تسجيل سداد القسط", "success");
-      render();
-    }
-
-    function openJoinModal(pubId) {
-      const pub = state.availableGroups.find(item => item.id === pubId);
-      if (!pub) return;
-
-      const buttons = [];
-      for (let t = 1; t <= pub.duration; t++) {
-        const taken = pub.takenTurns.includes(t);
-        buttons.push(`
-          <button ${taken ? 'disabled' : `onclick="confirmJoin('${pub.id}', ${t})"`}
-            class="p-3 rounded-xl border text-center text-xs font-extrabold transition ${taken ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white border-emerald-300 text-slate-900 hover:bg-emerald-50'}">
-            الشهر ${t}
-            <span class="block text-[10px] font-bold mt-0.5 ${taken ? 'text-slate-400' : 'text-emerald-600'}">${taken ? 'محجوز' : 'متاح'}</span>
-          </button>
-        `);
-      }
-
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex justify-between items-center">
-            <h3 class="text-base font-black text-slate-900">اختر دورك في ${pub.title}</h3>
-            <button onclick="closeModal()" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
-          </div>
-          <div class="grid grid-cols-3 gap-2.5">
-            ${buttons.join('')}
-          </div>
-        </div>
-      `);
-    }
-
-    function confirmJoin(pubId, turn) {
-      const pub = state.availableGroups.find(item => item.id === pubId);
-      if (!pub) return;
-
-      pub.takenTurns.push(turn);
-      const members = [];
-      for (let i = 1; i <= pub.duration; i++) {
-        members.push({
-          turn: i,
-          name: i === turn ? state.user.name + " (أنت)" : `عضو ${i}`,
-          paid: false,
-          isMe: i === turn
+        members.unshift({
+          id: Date.now() + Math.random().toString(16).slice(2),
+          name: cleanName,
+          payments: [payment]
         });
       }
 
-      const joined = {
-        id: "grp-" + Date.now(),
-        code: "GM-" + Math.floor(1000 + Math.random() * 9000),
-        title: pub.title,
-        monthlyInstallment: pub.monthlyInstallment,
-        duration: pub.duration,
-        totalAmount: pub.totalAmount,
-        myTurn: turn,
-        isCurrentPaid: false,
-        members,
-        messages: [
-          {
-            sender: "النظام",
-            text: `تم انضمامك للدور ${turn}. التحويل للأقساط على ${PAYMENT_TARGET.phone}`,
-            time: "الآن",
-            isMe: false
-          }
-        ]
-      };
-
-      state.myGroups.unshift(joined);
-      persist();
-      closeModal();
-      showToast(`تم حجز الدور ${turn}`, "success");
-      switchTab('home');
-    }
-
-    function openTopUpModal() {
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex justify-between items-center">
-            <h3 class="text-base font-black text-slate-900">شحن المحفظة</h3>
-            <button onclick="closeModal()" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
-          </div>
-
-          <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 space-y-2">
-            <span class="text-xs font-bold text-emerald-950 block">حوّل المبلغ على الرقم:</span>
-            <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-emerald-200">
-              <strong dir="ltr" class="text-sm font-mono font-black text-slate-900">${PAYMENT_TARGET.phone}</strong>
-              <button type="button" onclick="copyTransferPhone()" class="bg-emerald-600 text-white px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ المحوّل (ج.م)</label>
-            <input type="number" id="topup-amount" min="50" value="1000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-black" />
-          </div>
-
-          <button onclick="confirmTopUp()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
-            تأكيد إضافة الرصيد
-          </button>
-        </div>
-      `);
-    }
-
-    function confirmTopUp() {
-      const amount = Number(document.getElementById('topup-amount').value) || 0;
-      if (amount <= 0) return;
-
-      state.walletBalance += amount;
-      state.transactions.unshift({
-        id: "TX-" + Date.now(),
-        title: "شحن رصيد المحفظة",
-        amount,
-        type: "in",
-        date: new Date().toLocaleDateString('ar-EG'),
-        method: `تحويل لـ ${PAYMENT_TARGET.phone}`
-      });
-
-      persist();
-      closeModal();
-      showToast(`تم إضافة ${formatMoney(amount)}`, "success");
+      saveData();
       render();
     }
 
-    function openWithdrawModal() {
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex justify-between items-center">
-            <h3 class="text-base font-black text-slate-900">سحب الرصيد</h3>
-            <button onclick="closeModal()" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
-          </div>
-          <p class="text-xs text-slate-500">الرصيد المتاح: <strong>${formatMoney(state.walletBalance)}</strong></p>
-          <input type="number" id="wd-amount" min="50" max="${state.walletBalance}" placeholder="المبلغ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-black" />
-          <input type="text" id="wd-dest" placeholder="رقم المحفظة أو حساب الاستلام" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
-          <button onclick="confirmWithdraw()" class="w-full py-3 rounded-xl bg-slate-900 text-white text-xs font-extrabold">
-            تأكيد السحب
-          </button>
-        </div>
-      `);
+    function openQuickAdd(memberId) {
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+      document.getElementById('quickAddMemberId').value = member.id;
+      document.getElementById('quickAddTitle').textContent = `إضافة دفعة لـ: ${member.name}`;
+      document.getElementById('quickAmountInput').value = '';
+      document.getElementById('quickNoteInput').value = '';
+      document.getElementById('quickAddModal').classList.add('open');
+      setTimeout(() => document.getElementById('quickAmountInput').focus(), 100);
     }
 
-    function confirmWithdraw() {
-      const amount = Number(document.getElementById('wd-amount').value) || 0;
-      const dest = document.getElementById('wd-dest').value.trim() || "الحساب المحدد";
-      if (amount <= 0 || amount > state.walletBalance) {
-        showToast("المبلغ غير متاح", "warning");
+    function openHistory(memberId) {
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+      document.getElementById('historyTitle').textContent = `سجل دفعات: ${member.name}`;
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
+
+      if (member.payments.length === 0) {
+        list.innerHTML = '<div class="empty-state">لا توجد دفعات مسجلة.</div>';
+      } else {
+        member.payments.forEach(p => {
+          const item = document.createElement('div');
+          item.className = 'history-item';
+          item.innerHTML = `
+            <div>
+              <strong class="amount-badge">${formatMoney(p.amount)}</strong>
+              ${p.note ? `<div class="history-meta">${escapeHtml(p.note)}</div>` : ''}
+              <div class="history-meta">${formatDate(p.date)}</div>
+            </div>
+            <button class="btn-danger" onclick="deletePayment('${member.id}', '${p.id}')">حذف</button>
+          `;
+          list.appendChild(item);
+        });
+      }
+
+      document.getElementById('historyModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function deletePayment(memberId, paymentId) {
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+      member.payments = member.payments.filter(p => p.id !== paymentId);
+      if (member.payments.length === 0) {
+        members = members.filter(m => m.id !== memberId);
+        closeModal('historyModal');
+      } else {
+        openHistory(memberId);
+      }
+      saveData();
+      render();
+    }
+
+    function deleteMember(memberId) {
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+      if (!confirm(`هل أنت متأكد من حذف "${member.name}" بكل دفعاته؟`)) return;
+      members = members.filter(m => m.id !== memberId);
+      saveData();
+      render();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function render() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = members.filter(m =>
+        m.name.toLowerCase().includes(query)
+      );
+
+      // تحديث الإجماليات
+      const total = members.reduce((sum, m) => sum + getMemberTotal(m), 0);
+      const totalPayments = members.reduce((sum, m) => sum + m.payments.length, 0);
+
+      document.getElementById('totalAmount').textContent = formatMoney(total);
+      document.getElementById('membersCount').textContent = members.length;
+      document.getElementById('paymentsCount').textContent = totalPayments;
+
+      // تحديث الاقتراحات التلقائية للأسماء
+      namesList.innerHTML = members
+        .map(m => `<option value="${escapeHtml(m.name)}"></option>`)
+        .join('');
+
+      // تحديث الجدول
+      membersTable.innerHTML = '';
+      if (filtered.length === 0) {
+        emptyState.style.display = 'block';
+        emptyState.textContent = query
+          ? 'لا توجد نتائج مطابقة للبحث.'
+          : 'لا توجد بيانات بعد. ابدأ بإضافة أول اسم ومبلغ من النموذج بالأعلى.';
         return;
       }
 
-      state.walletBalance -= amount;
-      state.transactions.unshift({
-        id: "TX-" + Date.now(),
-        title: `سحب رصيد إلى ${dest}`,
-        amount,
-        type: "out",
-        date: new Date().toLocaleDateString('ar-EG'),
-        method: "سحب من المحفظة"
-      });
-
-      persist();
-      closeModal();
-      showToast("تم تسجيل عملية السحب", "success");
-      render();
-    }
-
-    function openCalculatorModal() {
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex justify-between items-center">
-            <h3 class="text-base font-black text-slate-900">حاسبة الجمعية</h3>
-            <button onclick="closeModal()" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">إجمالي القبض المطلوب (ج.م)</label>
-            <input type="number" id="calc-total" value="12000" min="100" step="100" oninput="calcInstallment()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-black" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">عدد الشهور</label>
-            <input type="number" id="calc-months" value="6" min="2" max="24" oninput="calcInstallment()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-black" />
-          </div>
-          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
-            <span class="text-xs text-emerald-800 block">القسط الشهري</span>
-            <strong id="calc-out" class="text-xl font-black text-emerald-700">2,000 ج.م</strong>
-          </div>
-        </div>
-      `);
-    }
-
-    function calcInstallment() {
-      const total = Number(document.getElementById('calc-total').value) || 0;
-      const months = Math.max(1, Number(document.getElementById('calc-months').value) || 1);
-      document.getElementById('calc-out').textContent = formatMoney(Math.round(total / months));
-    }
-
-    function openNotificationsModal() {
-      state.notifications.forEach(n => n.unread = false);
-      persist();
-      updateNotifDot();
-
-      openModal(`
-        <div class="space-y-3">
-          <div class="flex justify-between items-center">
-            <h3 class="text-base font-black text-slate-900">الإشعارات</h3>
-            <button onclick="closeModal()" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
-          </div>
-          ${state.notifications.map(n => `
-            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <div class="flex justify-between items-center">
-                <h4 class="text-xs font-extrabold text-slate-900">${n.title}</h4>
-                <span class="text-[10px] text-slate-400">${n.time}</span>
-              </div>
-              <p class="text-xs text-slate-600 mt-1">${n.desc}</p>
+      emptyState.style.display = 'none';
+      filtered.forEach((member, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td><strong>${escapeHtml(member.name)}</strong></td>
+          <td>${member.payments.length}</td>
+          <td class="amount-badge">${formatMoney(getMemberTotal(member))}</td>
+          <td>
+            <div class="actions">
+              <button class="btn-soft" onclick="openQuickAdd('${member.id}')">+ إضافة دفعة</button>
+              <button class="btn-outline" onclick="openHistory('${member.id}')">السجل</button>
+              <button class="btn-danger" onclick="deleteMember('${member.id}')">حذف</button>
             </div>
-          `).join('')}
-        </div>
-      `);
+          </td>
+        `;
+        membersTable.appendChild(tr);
+      });
     }
 
-    // ==========================================
-    // 6. BOOTSTRAP
-    // ==========================================
-    (function boot() {
-      const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
-      const users = getUsers();
-      if (savedSession && users.some(u => u.phone === savedSession)) {
-        initSession(savedSession);
-      } else {
-        document.getElementById('auth-screen').classList.remove('hidden');
-        document.getElementById('app-shell').classList.add('hidden');
+    // الأحداث
+    addForm.addEventListener('submit', e => {
+      e.preventDefault();
+      addPayment(nameInput.value, amountInput.value, noteInput.value);
+      addForm.reset();
+      nameInput.focus();
+    });
+
+    document.getElementById('quickAddForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const memberId = document.getElementById('quickAddMemberId').value;
+      const member = members.find(m => m.id === memberId);
+      if (member) {
+        addPayment(
+          member.name,
+          document.getElementById('quickAmountInput').value,
+          document.getElementById('quickNoteInput').value
+        );
       }
-      lucide.createIcons();
-    })();
+      closeModal('quickAddModal');
+    });
+
+    searchInput.addEventListener('input', render);
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      if (members.length === 0) return;
+      if (confirm('هل أنت متأكد من مسح جميع البيانات نهائياً؟')) {
+        members = [];
+        saveData();
+        render();
+      }
+    });
+
+    // إغلاق النوافذ بالضغط خارجها
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    render();
   </script>
 </body>
 </html>
