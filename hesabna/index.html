@@ -688,41 +688,20 @@
 
     render();
 
-    // تثبيت التطبيق على الهاتف عند دعم المتصفح
-    let deferredInstallPrompt = null;
+    // تنزيل نسخة Android APK مباشرة
     const installButton = document.getElementById('installAppBtn');
     const installHint = document.getElementById('installHint');
+    const APK_URL = 'https://github.com/yoursmartsite-com/Salary-portal/releases/download/tahweesha-android-latest/Tahweesha.apk';
 
-    window.addEventListener('beforeinstallprompt', event => {
-      event.preventDefault();
-      deferredInstallPrompt = event;
-      installButton.hidden = false;
-      installHint.textContent = 'اضغط لتحميل وتثبيت التطبيق على جهازك';
-    });
-
-    installButton.addEventListener('click', async () => {
-      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-        alert('تطبيق تحويشة مثبت بالفعل على جهازك 🌿');
-        return;
-      }
-      if (deferredInstallPrompt) {
-        try {
-          await deferredInstallPrompt.prompt();
-          const choice = await deferredInstallPrompt.userChoice;
-          if (choice && choice.outcome === 'accepted') {
-            installHint.textContent = 'تم طلب تثبيت تحويشة. ستجد التطبيق على شاشة جهازك.';
-            installButton.textContent = '✓ تم طلب التثبيت';
-          } else {
-            installHint.textContent = 'لم يتم التثبيت. يمكنك الضغط على الزر مرة أخرى.';
-          }
-        } catch (error) {
-          alert('لتثبيت تحويشة: افتح قائمة Chrome ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
-        } finally {
-          deferredInstallPrompt = null;
-        }
-        return;
-      }
-      alert('لتثبيت تطبيق تحويشة على هاتفك:\n\n1) افتح الصفحة في متصفح Google Chrome.\n2) اضغط على قائمة ⋮ أعلى المتصفح.\n3) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n4) اضغط تثبيت.\n\nإذا لم يظهر الخيار، افتح رابط التطبيق مباشرة في Chrome ثم أعد المحاولة.');
+    installButton.addEventListener('click', () => {
+      installHint.textContent = 'جاري فتح تحميل تطبيق تحويشة للأندرويد...';
+      const link = document.createElement('a');
+      link.href = APK_URL;
+      link.download = 'Tahweesha.apk';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      installHint.textContent = 'لو لم يبدأ التحميل، اسمح بتنزيل الملف ثم افتح Tahweesha.apk وثبّت التطبيق.';
     });
 
     if ('serviceWorker' in navigator) {
