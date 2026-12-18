@@ -1,4 +1,5 @@
 name: Build Tahweesha Android APK
+# Rebuild with the corrected native Android theme
 
 on:
   workflow_dispatch:
