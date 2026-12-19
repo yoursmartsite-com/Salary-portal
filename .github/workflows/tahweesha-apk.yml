@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "android-app/**"
+      - "tahweesha-android/**"
       - ".github/workflows/tahweesha-apk.yml"
 
 permissions:
@@ -14,30 +14,23 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-
       - name: Build APK
-        working-directory: android-app
+        working-directory: tahweesha-android
         run: gradle assembleDebug
-
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: tahweesha-android-latest
           name: Tahweesha Android
-          body: "تطبيق تحويشة للأندرويد. هذا الإصدار يفتح الموقع في تطبيق مستقل بملء الشاشة."
+          body: "تطبيق تحويشة للأندرويد بواجهة مستقلة وملء الشاشة."
           make_latest: true
-          files: android-app/app/build/outputs/apk/debug/app-debug.apk
+          files: tahweesha-android/app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
