@@ -25,6 +25,8 @@ jobs:
       - name: Build APK
         working-directory: tahweesha-android
         run: gradle assembleDebug
+      - name: Prepare APK filename
+        run: cp tahweesha-android/app/build/outputs/apk/debug/app-debug.apk Tahweesha.apk
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
@@ -32,5 +34,5 @@ jobs:
           name: Tahweesha Android
           body: "تطبيق تحويشة للأندرويد بواجهة مستقلة وملء الشاشة."
           make_latest: true
-          files: tahweesha-android/app/build/outputs/apk/debug/app-debug.apk
+          files: Tahweesha.apk
           fail_on_unmatched_files: true
