@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="أداة محلية لفك تشفير مفاتيح MS-MPPE الخاصة ببيئات RADIUS المصرح بها.">
+<title>RADIUS Decoder</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364d;--muted:#9aabc1;--gold:#e7b95d;--text:#edf3fb;--green:#70d6a1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2a40 0,#0b1220 58%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:24px 14px 48px}
+main{max-width:760px;margin:auto}.head{text-align:center;margin:14px 0 24px}.logo{width:58px;height:58px;border:1px solid #53647b;border-radius:18px;display:grid;place-items:center;margin:0 auto 12px;color:var(--gold);font-size:26px;background:#172438}.head h1{font-size:25px;margin:0 0 7px}.head p{color:var(--muted);margin:0;font-size:14px}
+.card{background:linear-gradient(145deg,#152237,#101a2a);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #0003}
+label{display:block;font-size:14px;font-weight:650;margin:13px 0 7px}input,textarea{width:100%;background:#0a1423;color:var(--text);border:1px solid #34465e;border-radius:11px;padding:13px;font:14px ui-monospace,monospace;outline:none}input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e7b95d22}textarea{min-height:100px;resize:vertical;direction:ltr;text-align:left;line-height:1.6}input{direction:ltr;text-align:left}small,.hint{color:var(--muted);font-size:12px;line-height:1.7}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button{border:0;border-radius:11px;padding:13px 18px;font-weight:750;font-size:14px;cursor:pointer}.primary{background:var(--gold);color:#1c2430;flex:1}.secondary{background:#24344a;color:var(--text)}button:active{transform:scale(.98)}.result{display:none}.result pre{white-space:pre-wrap;word-break:break-all;background:#091321;border:1px solid var(--line);padding:13px;border-radius:10px;direction:ltr;text-align:left;color:#bcebd0;font:13px ui-monospace,monospace}.status{margin-top:12px;padding:11px;border-radius:10px;font-size:13px;display:none}.error{background:#4b2028;color:#ffd6dc}.ok{background:#15382c;color:#c4f6dc}.notice{border-right:3px solid var(--gold);padding:10px 12px;background:#e7b95d10;border-radius:8px;color:#d8e1ed;font-size:13px;line-height:1.8}.foot{text-align:center;color:#77889f;font-size:12px;margin:20px 0}
+</style>
+</head>
+<body>
+<main>
+<header class="head"><div class="logo">⌁</div><h1>RADIUS Decoder</h1><p>فك تشفير مفاتيح MS‑MPPE محليًا داخل المتصفح</p></header>
+<div class="card">
+<div class="notice">استخدم الأداة فقط مع بيانات RADIUS التي تملكها أو لديك تصريح صريح بتحليلها. لا تضع بيانات حقيقية على جهاز مشترك.</div>
+<label for="secret">Shared Secret</label><input id="secret" type="password" autocomplete="off" placeholder="أدخل الـ Shared Secret">
+<div class="hint">المفتاح المشترك بين خادم RADIUS والجهة المتصلة به.</div>
+<label for="auth">Request Authenticator (32 خانة Hex)</label><input id="auth" spellcheck="false" autocomplete="off" placeholder="مثال: 00112233445566778899aabbccddeeff">
+<label for="cipher">Ciphertext (Hex شامل أول بايتين Salt)</label><textarea id="cipher" spellcheck="false" placeholder="الصق البيانات المشفرة بصيغة Hex"></textarea>
+<div class="hint">يجب أن يتكون النص من Salt بطول بايتين، ثم كتل مشفرة طول كل منها 16 بايت.</div>
+<div class="actions"><button class="primary" id="decode">فك التشفير</button><button class="secondary" id="clear">مسح البيانات</button></div>
+<div id="status" class="status"></div>
+</div>
+<section id="result" class="card result">
+<h3 style="margin:0 0 8px">النتيجة</h3>
+<label>Plaintext كامل (Hex)</label><pre id="plain"></pre>
+<label>طول المفتاح حسب البايت الأول</label><pre id="keylen"></pre>
+<label>المفتاح المستخرج (Hex)</label><pre id="key"></pre>
+<div class="actions"><button class="secondary" id="copy">نسخ المفتاح</button></div>
+</section>
+<p class="foot">Ibrahem Fathy · تتم المعالجة على جهازك ولا يتم إرسال المدخلات إلى أي خادم.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function hexBytes(s){s=s.replace(/\s+/g,'').replace(/^0x/i,'');if(!s||s.length%2||!/^[0-9a-f]+$/i.test(s))throw Error('تأكد من إدخال Hex صحيح بعدد خانات زوجي.');return Uint8Array.from(s.match(/../g),x=>parseInt(x,16))}
+function toHex(a){return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('')}
+function concat(...arrs){let n=arrs.reduce((s,a)=>s+a.length,0),o=new Uint8Array(n),p=0;for(const a of arrs){o.set(a,p);p+=a.length}return o}
+function md5(bytes){
+ const K=new Uint32Array(64),S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+ for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
+ const bitLen=bytes.length*8, padLen=((bytes.length+8>>>6)+1)*64, m=new Uint8Array(padLen);m.set(bytes);m[bytes.length]=128;
+ const dv=new DataView(m.buffer);dv.setUint32(padLen-8,bitLen>>>0,true);dv.setUint32(padLen-4,Math.floor(bitLen/4294967296),true);
+ let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+ for(let off=0;off<padLen;off+=64){let M=new Uint32Array(16);for(let j=0;j<16;j++)M[j]=dv.getUint32(off+j*4,true);let A=a0,B=b0,C=c0,D=d0;
+ for(let i=0;i<64;i++){let F,g,s;if(i<16){F=(B&C)|(~B&D);g=i;s=S[i%4]}else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)%16;s=S[4+i%4]}else if(i<48){F=B^C^D;g=(3*i+5)%16;s=S[8+i%4]}else{F=C^(B|~D);g=(7*i)%16;s=S[12+i%4]}
+ let t=D;D=C;C=B;let z=(A+F+K[i]+M[g])>>>0;B=(B+((z<<s)|(z>>>(32-s))))>>>0;A=t}
+ a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+C)>>>0;d0=(d0+D)>>>0}
+ let out=new Uint8Array(16),v=new DataView(out.buffer);[a0,b0,c0,d0].forEach((x,i)=>v.setUint32(i*4,x,true));return out
+}
+function xor(a,b){let o=new Uint8Array(a.length);for(let i=0;i<a.length;i++)o[i]=a[i]^b[i];return o}
+function decode(C,S,R){if(C.length<18)throw Error('Ciphertext قصير جدًا.');const salt=C.slice(0,2),cipher=C.slice(2);if(cipher.length%16)throw Error('بعد حذف Salt يجب أن يكون طول Ciphertext من مضاعفات 16 بايت.');const blocks=[];for(let i=0;i<cipher.length;i+=16)blocks.push(cipher.slice(i,i+16));let out=[],b=md5(concat(S,R,salt));for(let i=0;i<blocks.length;i++){out.push(xor(blocks[i],b));if(i<blocks.length-1)b=md5(concat(S,blocks[i]))}return concat(...out)}
+$('decode').onclick=()=>{const st=$('status');st.style.display='block';st.className='status error';$('result').style.display='none';try{
+ const secret=$('secret').value;if(!secret)throw Error('أدخل Shared Secret.');const R=hexBytes($('auth').value),C=hexBytes($('cipher').value);if(R.length!==16)throw Error('Request Authenticator يجب أن يكون 16 بايت (32 خانة Hex).');
+ const P=decode(C,new TextEncoder().encode(secret),R);if(P.length<1)throw Error('لم يتم إنتاج بيانات.');const len=P[0];if(len>P.length-1)throw Error('طول المفتاح داخل الناتج غير متوافق؛ راجع القيم المدخلة.');$('plain').textContent=toHex(P);$('keylen').textContent=len+' بايت';$('key').textContent=toHex(P.slice(1,1+len));$('result').style.display='block';st.className='status ok';st.textContent='تمت المعالجة محليًا. راجع طول المفتاح وصحة المدخلات؛ نجاح الحساب وحده لا يثبت صحة المفتاح.';window.lastKey=toHex(P.slice(1,1+len));
+ }catch(e){st.textContent=e.message}}
+$('clear').onclick=()=>{['secret','auth','cipher','plain','keylen','key'].forEach(id=>$(id).value!==undefined?$(id).value='':$(id).textContent='');$('result').style.display='none';$('status').style.display='none';window.lastKey=''};
+$('copy').onclick=async()=>{if(window.lastKey){try{await navigator.clipboard.writeText(window.lastKey);$('status').className='status ok';$('status').textContent='تم نسخ المفتاح.';$('status').style.display='block'}catch{$('status').className='status error';$('status').textContent='تعذر النسخ؛ انسخ النص يدويًا.';$('status').style.display='block'}}};
+</script>
+</body></html>
