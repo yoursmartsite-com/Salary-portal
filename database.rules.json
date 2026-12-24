@@ -517,7 +517,8 @@
           ".read": "auth != null && (auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1' || data.child('uid').val() === auth.uid)",
           ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1')",
           ".validate": "newData.hasChildren(['uid','customer','phone','items','total','status','createdAt']) && newData.child('customer').isString() && newData.child('customer').val().length > 0 && newData.child('customer').val().length <= 80 && newData.child('phone').isString() && newData.child('phone').val().length <= 25 && newData.child('total').isNumber() && newData.child('total').val() >= 0 && newData.child('status').isString() && newData.child('createdAt').isNumber()"
-        }
+        },
+        ".read": "auth != null && auth.uid === '91N0rI5SCDN1aKBXJkowj5KcUOz1'"
       }
     }
   }
